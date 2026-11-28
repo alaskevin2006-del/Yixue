@@ -9,7 +9,7 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
-from conftest import PYTHON, ROOT, data
+from conftest import PYTHON, ROOT, data, complete_login
 
 
 def test_student_domain_at_start_and_legacy_challenge_session(server):
@@ -63,6 +63,7 @@ def test_student_domain_at_start_and_legacy_challenge_session(server):
             },
         )
     )
+    user = complete_login(anonymous, user)
     assert user["email"] == "netid@mail2.sysu.edu.cn"
     assert data(anonymous.get("/auth/me"))["email"] == user["email"]
 

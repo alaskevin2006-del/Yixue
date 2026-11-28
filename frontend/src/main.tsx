@@ -24,6 +24,7 @@ import "./styles.css";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
 const Resources = lazy(() => import("./pages/Resources"));
 const ResourceDetail = lazy(() => import("./pages/ResourceDetail"));
 const ResourcePreview = lazy(() => import("./pages/ResourcePreview"));
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: "/login", element: <Login /> },
+      { path: "/register", element: <Register /> },
       {
         element: <RequireSession />,
         children: [

@@ -1,7 +1,7 @@
 """Frozen wire schemas for existing frontend plus B3–B9 management APIs."""
 
-from typing import Optional, List, Dict, Literal
-from pydantic import BaseModel, Field, ConfigDict, create_model
+from typing import Optional, List, Dict, Literal, Union, Annotated
+from pydantic import BaseModel, Field, ConfigDict, create_model, RootModel
 from fastapi.openapi.utils import get_openapi
 
 
@@ -24,6 +24,38 @@ class User(BaseModel):
     display_name: str
     email: str
     role: Literal["user", "admin"]
+
+
+class Authenticated(BaseModel):
+    status: Literal["authenticated"]
+    user: User
+    return_to: str
+
+
+class RegistrationRequired(BaseModel):
+    status: Literal["registration_required"]
+    return_to: str
+
+
+class VerifyResult(
+    RootModel[
+        Annotated[
+            Union[Authenticated, RegistrationRequired], Field(discriminator="status")
+        ]
+    ]
+):
+    pass
+
+
+class RegistrationInfo(BaseModel):
+    email: str
+    suggested_display_name: str
+    return_to: str
+    expires_in: int
+
+
+class Register(Input):
+    display_name: str = Field(min_length=1, max_length=30)
 
 
 class Challenge(BaseModel):
@@ -258,7 +290,12 @@ def install(app):
         result = get_openapi(title=app.title, version=app.version, routes=app.routes)
         components = result.setdefault("components", {}).setdefault("schemas", {})
         result["components"]["securitySchemes"] = {
-            "Session": {"type": "apiKey", "in": "cookie", "name": "yixue_session"}
+            "Session": {"type": "apiKey", "in": "cookie", "name": "yixue_session"},
+            "PendingRegistration": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "yixue_registration",
+            },
         }
 
         def ref(model):
@@ -297,6 +334,8 @@ def install(app):
                     or short.endswith("/content")
                     else [{"Session": []}]
                 )
+                if short in ("/auth/registration", "/auth/register"):
+                    op["security"] = [{"PendingRegistration": []}]
                 op["parameters"] = []
                 for name in ("id", "token"):
                     if "{" + name + "}" in short:
@@ -311,7 +350,11 @@ def install(app):
                 if short == "/auth/start":
                     inp, output = Start, Challenge
                 elif short == "/auth/verify":
-                    inp, output = Verify, User
+                    inp, output = Verify, VerifyResult
+                elif short == "/auth/registration":
+                    output = RegistrationInfo
+                elif short == "/auth/register":
+                    inp, output = Register, Authenticated
                 elif short == "/auth/me":
                     output = User
                 elif short == "/catalog":

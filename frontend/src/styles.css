@@ -1944,3 +1944,11 @@ svg {
     flex-wrap: wrap;
   }
 }
+
+.registration-panel {
+  width: min(100%, 420px);
+  padding: clamp(24px, 5vw, 36px);
+}
+.registration-panel h1 {
+  margin-top: 24px;
+}

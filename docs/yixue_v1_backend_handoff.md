@@ -2,6 +2,8 @@
 
 本交接记录当前 React 前端实际发出的请求、依赖的字段和联调顺序。项目范围见同分支的 [逸学 V1 开发计划](./yixue_v1_development_plan_updated.md)，前端代码位于 [`frontend-v1` 的 `frontend/` 目录](https://github.com/alaskevin2006-del/Yixue/tree/frontend-v1/frontend)。接口路径以 `frontend/src/api/client.ts` 为准，数据结构见 `frontend/src/api/types.ts`，上传流程见 `frontend/src/api/upload.ts`。
 
+本分支已于 2026-11-28 接入真实后端与首次注册；运行方法见 [backend/README](../backend/README.md)，本次认证契约变更见 [注册交接](v1-registration-handoff.md)。以下 Mock 启动仅用于演示。
+
 ## 从本地开始
 
 在 `frontend-v1` 分支进入 `frontend/`，执行 `npm ci` 和 `npm run dev`。默认由 MSW 提供本地演示，可使用 `student@example.test` 和验证码 `123456`。演示投稿、文件和登录验证码由本地 Mock 管理，正式邮件发送、会话、附件存储和审核需要后端接入。
@@ -28,11 +30,13 @@ YIXUE_API_PROXY=http://127.0.0.1:8000
 | 请求 | 前端传入 | 前端使用的响应 |
 | --- | --- | --- |
 | `POST /auth/start` | `{ email, return_to }` | `{ mode: "code", challenge_id, expires_in, resend_after }` |
-| `POST /auth/verify` | `{ challenge_id, code }` | 用户对象 `{ id, display_name, email, role }`，并设置会话 Cookie |
+| `POST /auth/verify` | `{ challenge_id, code }` | 旧账号 `{ status: "authenticated", user, return_to }` 并设置会话；新邮箱 `{ status: "registration_required", return_to }` 并设置待注册 Cookie |
+| `GET /auth/registration` | 待注册 Cookie | `{ email, suggested_display_name, return_to, expires_in }` |
+| `POST /auth/register` | `{ display_name }` 与待注册 Cookie | `{ status: "authenticated", user, return_to }`，原子建号并设置会话 |
 | `GET /auth/me` | 当前会话 Cookie | 同一用户对象，`role` 为 `user` 或 `admin`，未登录返回 `401` |
 | `POST /auth/logout` | 当前会话 Cookie | 清除会话并返回成功 JSON |
 
-`expires_in` 和 `resend_after` 以秒为单位。当前产品需要 **30 秒重发间隔**，本地 Mock 已执行这个限制。正式环境请在服务端同样按 30 秒限流，并返回 `resend_after: 30`，页面按接口值倒计时。校内邮箱范围、验证码有效期、错误次数限制和首次验证建号由后端实现，其中有效期以 `expires_in` 告知前端。
+`expires_in` 和 `resend_after` 以秒为单位。当前产品需要 **30 秒重发间隔**，本地 Mock 已执行这个限制。正式环境请在服务端同样按 30 秒限流，并返回 `resend_after: 30`，页面按接口值倒计时。校内邮箱范围、验证码有效期、错误次数限制由后端实现；新邮箱验证后只获得10分钟待注册凭据，确认昵称才建号，其中有效期以 `expires_in` 告知前端。
 
 ## 资料与征集接口
 

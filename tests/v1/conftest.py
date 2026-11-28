@@ -142,6 +142,7 @@ class Server:
             "/auth/verify", json={"challenge_id": challenge, "code": self.code(address)}
         )
         assert res.status_code == 200, res.text
+        complete_login(client, res.json()["data"])
         return client
 
 
@@ -222,3 +223,12 @@ def fields(tax, file_id):
         "request_id": None,
         "share_confirmed": True,
     }
+
+
+def complete_login(client, result, display_name="隔离同学"):
+    if result["status"] == "registration_required":
+        result = data(
+            client.post("/auth/register", json={"display_name": display_name})
+        )
+    assert result["status"] == "authenticated"
+    return result["user"]

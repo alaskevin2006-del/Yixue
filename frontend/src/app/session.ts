@@ -9,7 +9,7 @@ export function returnPath(search: string) {
   const normalized = new URL(value, window.location.origin);
   if (
     normalized.origin !== window.location.origin ||
-    normalized.pathname === "/login"
+    ["/login", "/register"].includes(normalized.pathname)
   )
     return "/";
   return `${normalized.pathname}${normalized.search}${normalized.hash}`;

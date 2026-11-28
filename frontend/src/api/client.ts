@@ -1,4 +1,7 @@
 import type {
+  Authenticated,
+  VerifyResult,
+  RegistrationInfo,
   Catalog,
   Course,
   CreateResource,
@@ -83,7 +86,11 @@ export const api = {
   startEmailLogin: (email: string, returnTo: string) =>
     post<EmailChallenge>("/auth/start", { email, return_to: returnTo }),
   verifyEmail: (challengeId: string, code: string) =>
-    post<User>("/auth/verify", { challenge_id: challengeId, code }),
+    post<VerifyResult>("/auth/verify", { challenge_id: challengeId, code }),
+  registration: (signal?: AbortSignal) =>
+    request<RegistrationInfo>("/auth/registration", { signal }),
+  register: (displayName: string) =>
+    post<Authenticated>("/auth/register", { display_name: displayName }),
   catalog: (signal?: AbortSignal) => request<Catalog>("/catalog", { signal }),
   courses: (params: string, signal?: AbortSignal) =>
     request<Page<Course>>(`/courses?${params}`, { signal }),

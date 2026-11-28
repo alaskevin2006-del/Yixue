@@ -2,7 +2,7 @@ import concurrent.futures
 import sqlite3
 import time
 import httpx
-from conftest import data, upload, taxonomy, fields
+from conftest import data, upload, taxonomy, fields, complete_login
 
 
 def test_auth_delivery_cooldown_one_time_and_restart(server):
@@ -32,6 +32,7 @@ def test_auth_delivery_cooldown_one_time_and_restart(server):
             json={"challenge_id": challenge["challenge_id"], "code": code},
         )
     )
+    user = complete_login(c, user)
     assert user["email"] == "one@example.test" and user["role"] == "user"
     assert (
         c.post(

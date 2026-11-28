@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-28",
+  "timezone": "Asia/Shanghai",
+  "base_commit": "612984f91f2ca4464e8e41f6bd8abcf74cb3d4d7",
+  "branch": "codex/v1-backend",
+  "full_suite": "..................................................                       [100%]\n50 passed in 68.17s (0:01:08)",
+  "red_before_implementation": "5 initial registration regressions failed against pre-registration code",
+  "frontend": "TypeScript, Vite production build, ESLint passed; existing PDF chunk size warning",
+  "openapi": "Frozen schema matches runtime, 40 paths, status-discriminated verify result, strict nickname-only register input",
+  "real_browser": {
+    "viewports": [
+      "1440x1000",
+      "390x844"
+    ],
+    "mock": false,
+    "service_workers": "blocked",
+    "return_target": "/upload?request_id=<runtime-created-open-request-id>",
+    "assertions": [
+      "new user: OTP, catalog401 before registration, registration reload, editable prefilled nickname, full query URL and request banner",
+      "old user: real OTP, no registration, full query URL and request banner",
+      "existing session: full query URL and request banner, no additional auth/start",
+      "upload, PDF preview/download bytes, restart persistence, one registration POST and one account row"
+    ]
+  },
+  "pending": "600 seconds; HttpOnly; SameSite=Lax; Secure in production; hash-only persistence; no site access; atomic single consumption",
+  "mock_smoke": "Mock registration refresh and existing-user login: PASS (UI smoke only, not backend evidence)",
+  "mock_counts_as_backend_acceptance": false,
+  "production_cookie_check": "local fixture only, no production launch or SMTP network",
+  "external_smtp_contacted": false,
+  "campus_delivery": "NOT_VERIFIED",
+  "remote_push_or_deploy": false
+}

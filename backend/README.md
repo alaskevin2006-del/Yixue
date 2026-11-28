@@ -25,7 +25,7 @@ cd ..
 .venv/bin/python -m backend.dev_smtp --directory .local/mail
 ```
 
-终端二：显式测试域只用于此隔离实例。首次成功验证 allowlist 邮箱后获得管理员身份；用户名本身不授予权限。
+终端二：显式测试域只用于此隔离实例。allowlist 邮箱首次验证后确认昵称完成注册，服务端授予管理员身份；用户名本身不授予权限。
 
 ```sh
 export YIXUE_ENV=development
@@ -57,7 +57,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 npm run dev
 .venv/bin/python -m backend.dev_inbox student@example.test
 ```
 
-把实际收到的随机验证码填入原前端。没有 HTTP 验证码查询口，也没有固定密码/验证码。合成邮件 `.local/mail`、DB `.local/v1/v1.sqlite3`、私有文件 `.local/v1/files` 均不提交。
+把实际收到的随机验证码填入前端。旧账号直接返回原页；新邮箱进入 `/register`，昵称自动预填且可修改，点击“确认并进入”后返回原页，无需第二次验证码或密码。注册确认前没有站内访问权限；注册页刷新可在10分钟内继续。没有 HTTP 验证码查询口，也没有固定密码/验证码。合成邮件 `.local/mail`、DB `.local/v1/v1.sqlite3`、私有文件 `.local/v1/files` 均不提交。
 
 默认配置不设置 `YIXUE_EMAIL_DOMAINS` 时精确允许 `mail2.sysu.edu.cn`；开发 SMTP 即使接收校园格式地址也只落本地收件箱，不实投。本轮未使用正式发信服务。生产模板仅说明配置，不能直接部署或作为发信授权。
 
@@ -115,3 +115,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 不传参数也只做同样的离线检查。非零退出表示配置无效；`configuration_valid_not_delivery_verified` 仅表示配置通过静态校验。环境参数模板见 `production.env.example`，隐式TLS与STARTTLS均使用默认可信CA并验证主机名，不能通过关闭校验绕过证书错误。
 
 邮箱域限制在发码、消费验证码和每次读取会话时共同执行。生产固定为 `mail2.sysu.edu.cn`，拒绝其他域与伪后缀；历史校外挑战不能创建账号、历史校外session也不能继续访问。大小写与首尾空白统一规范，隔离测试仍需显式 `example.test` 配置。
+
+## 邮箱验证与首次注册
+
+`POST /auth/verify` 现在返回带 `status` 的分支结构，不再直接返回 User；前后端需同步更新。新增 `GET /auth/registration`、`POST /auth/register`。详见 [注册交接](../docs/v1-registration-handoff.md)。启动时只增补 `users.display_name` 和 `pending_registrations`，不清空旧用户或会话；已有用户不会重新注册。服务端邮箱域校验与真实 OTP 证明邮箱控制权共同执行，不能仅凭后缀登录。

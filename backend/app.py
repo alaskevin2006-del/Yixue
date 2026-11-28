@@ -131,7 +131,11 @@ def dispatch(request, response, body):
     if path == ["auth", "start"] and method == "POST":
         return ok(auth.start(body, request))
     if path == ["auth", "verify"] and method == "POST":
-        return ok(auth.verify(body, response))
+        return ok(auth.verify(body, request, response))
+    if path == ["auth", "registration"] and method == "GET":
+        return ok(auth.registration_info(request))
+    if path == ["auth", "register"] and method == "POST":
+        return ok(auth.register(body, request, response))
     with db() as c:
         user = auth.principal(request, c)
         if path == ["auth", "me"] and method == "GET":
@@ -470,6 +474,8 @@ async def endpoint(request: Request, response: Response):
 ROUTES = {
     "/auth/start": ["POST"],
     "/auth/verify": ["POST"],
+    "/auth/registration": ["GET"],
+    "/auth/register": ["POST"],
     "/auth/me": ["GET"],
     "/auth/logout": ["POST"],
     "/catalog": ["GET"],

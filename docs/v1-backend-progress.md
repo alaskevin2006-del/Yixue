@@ -7,7 +7,7 @@
 - `origin/frontend-v1`: `d9282d95f17f84716b758bd73775d39da69ae018`。
 - `origin/docs-v1-development`: `d7426db671c509f8296ab843d4261e3f9eb4a77c`。
 - 实际契约：[client.ts](../frontend/src/api/client.ts)、[types.ts](../frontend/src/api/types.ts)、[upload.ts](../frontend/src/api/upload.ts)。
-- 同名方案及原交接由上述 docs commit 原样取入本分支。
+- 同名方案及原交接初次由上述 docs commit 原样取入本分支；当前交接已按后续注册契约授权更新，方案原文未改。
 - 交付前再次执行远程 `ls-remote`，上述 SHA 未变化。
 - 原 Library 附件 `libfile_be7e3588697c8191bf7265d03f463e99` 未由当前连接暴露可读取内容；按文件名搜索 Pages 无结果。因此尚不能声明原附件与仓库方案逐字一致。仓库方案与实际前端的差异已核对，见下文。
 
@@ -38,3 +38,7 @@
 ## 同日增量：学生域与SMTP
 
 统一邮箱规则覆盖start、verify与每次session读取；遗留校外身份拒绝。隐式TLS与STARTTLS均验证证书和主机名；生产校验SMTP配置，支持显式批准的无认证relay；提供不联网不发信的脱敏配置诊断。具体回归和剩余项见 [增量验收](v1-auth-mail-hardening.md)，最新结果以该文档的增量全量日志为准。
+
+## 同日增量：首次注册与原页回跳
+
+新邮箱 OTP 成功后只颁发10分钟待注册 Cookie，刷新注册页可继续；确认预填昵称后原子建号、消费凭据、建立会话。旧用户验证后直接登录，旧数据库与会话增量迁移。前端、Mock、seed、测试 helper 和40路径 OpenAPI 已同步。最新完整结果和带 query 回跳证据见 [注册交接](v1-registration-handoff.md)。

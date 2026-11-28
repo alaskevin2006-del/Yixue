@@ -16,7 +16,7 @@ def cleanup():
                     "DELETE FROM objects WHERE kind=? AND id=?", ("upload", obj["id"])
                 )
                 count += 1
-        for table in ("sessions", "grants"):
+        for table in ("sessions", "grants", "pending_registrations"):
             c.execute("DELETE FROM " + table + " WHERE expires<?", (now,))
         c.execute("DELETE FROM challenges WHERE expires<?", (now - 86400,))
         known = {x["id"] for x in rows(c, "upload")}

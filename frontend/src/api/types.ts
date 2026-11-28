@@ -5,6 +5,19 @@ export type User = {
   email: string;
   role: Role;
 };
+export type Authenticated = {
+  status: "authenticated";
+  user: User;
+  return_to: string;
+};
+export type VerifyResult =
+  Authenticated | { status: "registration_required"; return_to: string };
+export type RegistrationInfo = {
+  email: string;
+  suggested_display_name: string;
+  return_to: string;
+  expires_in: number;
+};
 export type EmailChallenge = {
   mode: "code";
   challenge_id: string;

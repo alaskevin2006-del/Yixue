@@ -52,7 +52,13 @@ export default function Login() {
   const verify = useMutation({
     mutationFn: ({ id, value }: { id: string; value: string }) =>
       api.verifyEmail(id, value),
-    onSuccess: (user) => queryClient.setQueryData(sessionQuery.queryKey, user),
+    onSuccess: (result) => {
+      queryClient.setQueryData(
+        sessionQuery.queryKey,
+        result.status === "authenticated" ? result.user : null,
+      );
+      queryClient.removeQueries({ queryKey: ["registration"] });
+    },
   });
 
   const counting = expires > 0 || resend > 0;
@@ -63,7 +69,19 @@ export default function Login() {
   }, [counting]);
 
   if (session.isPending) return <Message title="正在检查登录状态…" busy />;
-  if (session.data) return <Navigate replace to={destination} />;
+  if (verify.data?.status === "registration_required")
+    return <Navigate replace to="/register" />;
+  if (session.data)
+    return (
+      <Navigate
+        replace
+        to={
+          verify.data?.status === "authenticated"
+            ? verify.data.return_to
+            : destination
+        }
+      />
+    );
 
   return (
     <main className="login-page">
@@ -92,7 +110,7 @@ export default function Login() {
           <div className="login-content">
             <h1 id="login-heading">登录逸学</h1>
             <p className="login-description muted">
-              仅支持 @mail2.sysu.edu.cn 学生邮箱，首次验证自动建号
+              仅支持 @mail2.sysu.edu.cn 学生邮箱；新同学验证后填写昵称
             </p>
             <form
               className="login-actions"

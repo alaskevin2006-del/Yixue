@@ -1,7 +1,9 @@
 import secrets
 import time
 import hmac
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
+import posixpath
+import unicodedata
 from fastapi import HTTPException
 from .core import *
 from .identity import normalize_email, STUDENT_MESSAGE
@@ -17,7 +19,7 @@ def user_view(row):
         "id": row["id"],
         "email": row["email"],
         "role": row["role"],
-        "display_name": row["email"].split("@")[0],
+        "display_name": row["display_name"] or row["email"].split("@")[0],
     }
 
 
@@ -50,18 +52,7 @@ def start(body, request):
         email = normalize_email(body.get("email"), DOMAINS)
     except ValueError:
         fail(422, "VALIDATION_ERROR", STUDENT_MESSAGE)
-    target = body.get("return_to", "/")
-    if (
-        not isinstance(target, str)
-        or not target.startswith("/")
-        or target.startswith("//")
-        or "\\" in target
-        or any(ord(x) < 32 for x in target)
-        or unquote(target).startswith("//")
-        or "\\" in unquote(target)
-        or any(ord(x) < 32 for x in unquote(target))
-    ):
-        fail(422, "VALIDATION_ERROR", "回跳地址必须是合法站内路径")
+    target = safe_return_to(body.get("return_to", "/"), strict=True)
     now = time.time()
     code = "".join(secrets.choice("0123456789") for _ in range(6))
     ident = uid("ch")
@@ -99,9 +90,9 @@ def start(body, request):
     }
 
 
-def verify(body, response):
+def verify(body, request, response):
     error = None
-    token = secrets.token_urlsafe(32)
+    result = None
     with db() as c:
         row = c.execute(
             "SELECT * FROM challenges WHERE id=?", (str(body.get("challenge_id", "")),)
@@ -131,25 +122,83 @@ def verify(body, response):
             error = (400, "INVALID_CODE", "验证码错误")
         else:
             c.execute("UPDATE challenges SET consumed=1 WHERE id=?", (row["id"],))
+            existing = c.execute(
+                "SELECT * FROM users WHERE email=?", (admitted_email,)
+            ).fetchone()
+            target = safe_return_to(row["return_to"])
+            # Switching identity after OTP retires the previous session/pending grant.
             c.execute(
-                "INSERT OR IGNORE INTO users(id,email,role) VALUES(?,?,?)",
-                (
-                    uid("u"),
-                    admitted_email,
-                    "admin" if admitted_email in ADMIN_EMAILS else "user",
-                ),
+                "DELETE FROM sessions WHERE hash=?",
+                (digest(request.cookies.get("yixue_session", "")),),
             )
-            user = user_view(
+            c.execute(
+                "UPDATE pending_registrations SET consumed=1 WHERE hash=?",
+                (digest(request.cookies.get("yixue_registration", "")),),
+            )
+            response.delete_cookie("yixue_registration", path="/api/v1/auth")
+            if existing:
+                issue_session(c, existing["id"], request, response)
+                result = {
+                    "status": "authenticated",
+                    "user": user_view(existing),
+                    "return_to": target,
+                }
+            else:
+                pending = secrets.token_urlsafe(32)
                 c.execute(
-                    "SELECT * FROM users WHERE email=?", (admitted_email,)
-                ).fetchone()
-            )
-            c.execute(
-                "INSERT INTO sessions VALUES(?,?,?)",
-                (digest(token), user["id"], time.time() + 86400),
-            )
+                    "INSERT INTO pending_registrations(hash,email,expires,return_to) VALUES(?,?,?,?)",
+                    (digest(pending), admitted_email, time.time() + 600, target),
+                )
+                response.delete_cookie("yixue_session", path="/")
+                response.set_cookie(
+                    "yixue_registration",
+                    pending,
+                    max_age=600,
+                    httponly=True,
+                    secure=PRODUCTION,
+                    samesite="lax",
+                    path="/api/v1/auth",
+                )
+                result = {"status": "registration_required", "return_to": target}
     if error:
         fail(*error)
+    return result
+
+
+def safe_return_to(value, strict=False):
+    try:
+        if not isinstance(value, str) or len(value) > 2048:
+            raise ValueError()
+        decoded = unquote(unquote(value))
+        if (
+            not value.startswith("/")
+            or decoded.startswith("//")
+            or "\\" in decoded
+            or any(ord(char) < 32 for char in decoded)
+        ):
+            raise ValueError()
+        parsed = urlsplit(value)
+        if parsed.netloc or parsed.scheme:
+            raise ValueError()
+        if posixpath.normpath(unquote(parsed.path)) in ("/login", "/register"):
+            return "/"
+        return value
+    except ValueError:
+        if strict:
+            fail(422, "VALIDATION_ERROR", "回跳地址必须是合法站内路径")
+        return "/"
+
+
+def issue_session(c, user_id, request, response):
+    token = secrets.token_urlsafe(32)
+    c.execute(
+        "DELETE FROM sessions WHERE hash=?",
+        (digest(request.cookies.get("yixue_session", "")),),
+    )
+    c.execute(
+        "INSERT INTO sessions VALUES(?,?,?)",
+        (digest(token), user_id, time.time() + 86400),
+    )
     response.set_cookie(
         "yixue_session",
         token,
@@ -159,4 +208,68 @@ def verify(body, response):
         samesite="lax",
         path="/",
     )
-    return user
+
+
+def pending_registration(c, request):
+    row = c.execute(
+        "SELECT * FROM pending_registrations WHERE hash=?",
+        (digest(request.cookies.get("yixue_registration", "")),),
+    ).fetchone()
+    if not row or row["expires"] <= time.time():
+        fail(401, "REGISTRATION_REQUIRED", "注册凭据已失效，请重新验证邮箱")
+    if row["consumed"]:
+        fail(409, "REGISTRATION_CONSUMED", "注册已完成，请登录或刷新页面")
+    try:
+        email = normalize_email(row["email"], DOMAINS)
+    except ValueError:
+        fail(403, "FORBIDDEN", STUDENT_MESSAGE)
+    return row, email
+
+
+def registration_info(request):
+    with db() as c:
+        row, email = pending_registration(c, request)
+        return {
+            "email": email,
+            "suggested_display_name": email.split("@")[0][:30],
+            "return_to": safe_return_to(row["return_to"]),
+            "expires_in": max(0, int(row["expires"] - time.time())),
+        }
+
+
+def register(body, request, response):
+    with db() as c:
+        row, email = pending_registration(c, request)
+        if set(body) != {"display_name"}:
+            fail(422, "VALIDATION_ERROR", "注册只需填写昵称，不能指定邮箱或角色")
+        name = body.get("display_name")
+        if (
+            not isinstance(name, str)
+            or not 1 <= len(name.strip()) <= 30
+            or any(unicodedata.category(char).startswith("C") for char in name)
+        ):
+            fail(422, "VALIDATION_ERROR", "昵称应为1至30个字符，不能包含控制字符")
+        existing = c.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+        if not existing:
+            c.execute(
+                "INSERT INTO users(id,email,role,display_name) VALUES(?,?,?,?)",
+                (
+                    uid("u"),
+                    email,
+                    "admin" if email in ADMIN_EMAILS else "user",
+                    name.strip(),
+                ),
+            )
+            existing = c.execute(
+                "SELECT * FROM users WHERE email=?", (email,)
+            ).fetchone()
+        c.execute(
+            "UPDATE pending_registrations SET consumed=1 WHERE hash=?", (row["hash"],)
+        )
+        issue_session(c, existing["id"], request, response)
+        response.delete_cookie("yixue_registration", path="/api/v1/auth")
+        return {
+            "status": "authenticated",
+            "user": user_view(existing),
+            "return_to": safe_return_to(row["return_to"]),
+        }

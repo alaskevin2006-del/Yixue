@@ -2,7 +2,7 @@
 
 输入冻结、差异与范围见 [进度](v1-backend-progress.md)。实现基于真实前端 `d9282d95f17f84716b758bd73775d39da69ae018`；完整接口描述见 [OpenAPI](../openapi.json)。所有数据由测试运行时生成，数据库、邮箱原件、文件与浏览器图片位于忽略目录/临时目录，不提交。
 
-测试入口：[HTTP 集成测试](../tests/v1/test_http.py)、[真实浏览器测试](../tests/v1/test_browser.py)、[独立进程/SMTP harness](../tests/v1/conftest.py)。每个测试使用独立 SQLite/文件/邮箱目录、真实回环 HTTP 与 SMTP、随机端口；没有 TestClient、mock 业务 API、万能验证码或直接伪造登录 cookie。仅“过期”测试会将测试数据库的 expires 调至过去；30 秒重发是实际等待，竞态通过并发 HTTP 发起。
+测试入口：[HTTP 集成测试](../tests/v1/test_http.py)、[真实浏览器测试](../tests/v1/test_browser.py)、[独立进程/SMTP harness](../tests/v1/conftest.py)。每个测试使用独立 SQLite/文件/邮箱目录、真实回环 HTTP 与 SMTP、随机端口；没有 TestClient、mock 业务 API、万能验证码或直接伪造登录 cookie。当前补充注册测试包含专门标记的旧库/会话迁移与Cookie属性夹具；一般业务流程仍经真实SMTP和HTTP。过期测试将测试数据库的 expires 调至过去；30 秒重发是实际等待，竞态通过并发 HTTP 发起。
 
 最终结果：**18 passed in 53.38s**。前端 TypeScript、Vite build、ESLint 通过；兼容 PDF bundle 触发体积提示，非构建失败。冻结 OpenAPI 38 路径与运行时完全相同，`pip check` 无依赖冲突。
 
@@ -13,7 +13,7 @@
 | 契约 | 实现 | 已跑证据 |
 |---|---|---|
 | B3 POST auth/start；邮箱域、回跳、30 秒、SMTP | [auth.start/send_code](../backend/auth.py) / [配置](../backend/core.py) | auth_delivery_cooldown_one_time_and_restart；actual_thirty_second_resend_and_old_code_invalidation；smtp_failure_is_not_success；default_student_domain_and_production_configuration |
-| B3 POST auth/verify；短期、尝试上限、单次消费、建号 | [auth.verify](../backend/auth.py) | auth_attempt_expiry_and_concurrent_consumption：8 并发仅 1 成功；过期拒绝；五次错误后拒绝 |
+| B3 POST auth/verify；短期、尝试上限、单次消费、区分登录/待注册 | [auth.verify](../backend/auth.py) | auth_attempt_expiry_and_concurrent_consumption：8 并发仅 1 成功；过期拒绝；五次错误后拒绝 |
 | B3 GET auth/me；POST auth/logout；会话/CSRF | [auth.principal](../backend/auth.py) / [protect](../backend/app.py) | auth_delivery_cooldown_one_time_and_restart：重启仍登录、退出失效、外站 Origin 403 |
 | B4 GET catalog | [dispatch](../backend/app.py) | contract_shapes_unknown_route_and_input_errors；inactive 分类被剔除且历史资料名称仍显示 |
 | B4 GET courses、courses/:id | [filtered](../backend/domain.py) / [dispatch](../backend/app.py) | real_files_idempotency_filters_moderation_and_restart；remaining_management_queries_and_validation；跨学院/别名 |
@@ -57,3 +57,7 @@
 ## 学生域 / SMTP 增量
 
 上述18项为初次交付基线。后续学生域与SMTP修正的最新全量、专项TLS和真实浏览器错误展示证据见 [增量验收](v1-auth-mail-hardening.md)，保留早期日志以区分验证轮次。
+
+## 首次注册增量
+
+当前认证契约、最新全量结果、旧库迁移、注册安全与桌面/手机带 query 回跳证据见 [注册交接](v1-registration-handoff.md)。早期18/42项结果为历史轮次；本次新增真实注册接口，旧 `/auth/verify → User` 契约由分支响应替代。Mock烟测单独记录，不计入真实后端验收。

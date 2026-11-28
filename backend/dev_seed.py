@@ -65,11 +65,13 @@ def main():
             time.sleep(0.1)
         if not code:
             raise SystemExit("No mail in isolated sink")
-        call(
+        verified = call(
             "POST",
             "/auth/verify",
             {"challenge_id": challenge["challenge_id"], "code": code},
         )
+        if verified["status"] == "registration_required":
+            call("POST", "/auth/register", {"display_name": "隔离管理员"})
         if call("GET", "/admin/colleges")["total"]:
             raise SystemExit("Catalog already populated; refusing duplicate seed")
         colleges = []

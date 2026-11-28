@@ -3,6 +3,6 @@
   "requests": 100,
   "concurrency": 100,
   "success": 100,
-  "p95_seconds": 0.3585,
-  "max_seconds": 0.4006
+  "p95_seconds": 0.1399,
+  "max_seconds": 0.2741
 }

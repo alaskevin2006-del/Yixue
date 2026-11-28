@@ -75,12 +75,19 @@ with db() as c:
     CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,role TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS challenges(id TEXT PRIMARY KEY,email TEXT,hash TEXT,created REAL,expires REAL,attempts INTEGER DEFAULT 0,consumed INTEGER DEFAULT 0,delivered INTEGER DEFAULT 0,return_to TEXT,ip TEXT);
     CREATE INDEX IF NOT EXISTS challenge_email ON challenges(email,created);
+    CREATE TABLE IF NOT EXISTS pending_registrations(hash TEXT PRIMARY KEY,email TEXT NOT NULL,expires REAL NOT NULL,consumed INTEGER NOT NULL DEFAULT 0,return_to TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id),expires REAL);
     CREATE TABLE IF NOT EXISTS idempotency(user_id TEXT,key TEXT,hash TEXT,response TEXT,PRIMARY KEY(user_id,key));
     CREATE TABLE IF NOT EXISTS grants(hash TEXT PRIMARY KEY,user_id TEXT,resource_id TEXT,file_id TEXT,mode TEXT,expires REAL);
     CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,actor TEXT,action TEXT,target TEXT,reason TEXT,at TEXT);
     """
     )
+    # executescript commits; take a fresh migration lock before checking old schemas.
+    c.execute("BEGIN IMMEDIATE")
+    if "display_name" not in {
+        row["name"] for row in c.execute("PRAGMA table_info(users)")
+    }:
+        c.execute("ALTER TABLE users ADD COLUMN display_name TEXT")
 os.chmod(ROOT / "v1.sqlite3", 0o600)
 
 

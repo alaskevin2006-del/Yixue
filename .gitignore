@@ -8,3 +8,18 @@ Thumbs.db
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# Isolated V1 runtime: never commit credentials, mail, uploads, databases or browser state
+.venv/
+.local/
+__pycache__/
+.pytest_cache/
+backend/.env
+frontend/.env.local
+test-results/
+*.sqlite3
+*.sqlite3-*
+*.eml
+.env
+.env.*
+!.env.example

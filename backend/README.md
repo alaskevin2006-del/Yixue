@@ -1,0 +1,103 @@
+# 逸学 V1 本地后端
+
+独立实现 FastAPI + SQLite + 私有本地文件；实际 React 前端 `frontend/` 用同源 `/api/v1` 代理联调。无万能验证码、无预置账号密码、无生产凭证。默认仅允许 `NetID@mail2.sysu.edu.cn`，本轮只验证邮箱控制权，不共享集市/UniSSO 登录态。
+
+## 安装
+
+在独立克隆 `Yixue-v1-backend` 根目录，Python 3.9+、Node 22.13+/24：
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements-lock.txt
+.venv/bin/python -m playwright install chromium
+cd frontend
+npm ci
+cd ..
+```
+
+`requirements-lock.txt` 为本次完整本地验证环境的精确版本；最小运行依赖见 `requirements.txt`，开发依赖见 `requirements-dev.txt`。前端沿用原 `package-lock.json`。
+
+## 隔离联调（真实持久化与实际 SMTP 收信，不外发）
+
+终端一：
+
+```sh
+.venv/bin/python -m backend.dev_smtp --directory .local/mail
+```
+
+终端二：显式测试域只用于此隔离实例。首次成功验证 allowlist 邮箱后获得管理员身份；用户名本身不授予权限。
+
+```sh
+export YIXUE_ENV=development
+export YIXUE_DATA_DIR=.local/v1
+export YIXUE_EMAIL_DOMAINS=example.test
+export YIXUE_ADMIN_EMAILS=admin@example.test
+export YIXUE_SMTP_HOST=127.0.0.1
+export YIXUE_SMTP_PORT=1025
+.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+终端三：可选地通过真实 HTTP 创建合成学院/课程/征集，无课件导入；脚本会拒绝重复填充。
+
+```sh
+YIXUE_ENV=development YIXUE_EMAIL_DOMAINS=example.test \
+  .venv/bin/python -m backend.dev_seed
+```
+
+终端四：
+
+```sh
+cd frontend
+VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 npm run dev
+```
+
+打开 http://127.0.0.1:5173，输入任意 `@example.test` 合成邮箱并点击发送验证码。只在本机操作员终端读隔离收件箱：
+
+```sh
+.venv/bin/python -m backend.dev_inbox student@example.test
+```
+
+把实际收到的随机验证码填入原前端。没有 HTTP 验证码查询口，也没有固定密码/验证码。合成邮件 `.local/mail`、DB `.local/v1/v1.sqlite3`、私有文件 `.local/v1/files` 均不提交。
+
+默认配置不设置 `YIXUE_EMAIL_DOMAINS` 时精确允许 `mail2.sysu.edu.cn`；开发 SMTP 即使接收校园格式地址也只落本地收件箱，不实投。本轮未使用正式发信服务。生产模板仅说明配置，不能直接部署或作为发信授权。
+
+## 验证与维护
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest tests/v1 -q
+cd frontend
+npm run build
+npm run lint
+```
+
+浏览器测试优先用 PATH 中 `node`，或 `YIXUE_NODE=/absolute/path/node`。需要允许绑定回环端口、启动 Chromium。测试以随机端口起后端/SMTP，前端测试使用5178并强制关闭 Mock，端口冲突会失败。真实30秒重发测试会实际等待。
+
+```sh
+.venv/bin/python -m backend.maintenance
+```
+
+维护只删除过期超过24小时且没有任何资料引用的上传、孤立临时文件和过期授权；不删除资料引用的文件。生产运行前需要单独安排。
+
+访问 `/openapi.json` 获得当前 schema，仓库根 `openapi.json` 为冻结副本。所有写入经 SQLite `BEGIN IMMEDIATE` 事务；幂等键绑定用户和请求内容；批处理逐项 savepoint，返回成功与失败明细。私有文件路径不暴露。上传计划是短期能力token，完成后不可覆盖；文件读取还需会话且实时重查归属/状态。
+
+## 生产边界
+
+- 配置分离见 `development.env.example` 与 `production.env.example`。生产要求HTTPS来源、Secure Cookie、SMTP TLS、学生精确域和扫描器；环境变量凭证不放仓库。
+- 文件上限20MiB、最多10附件；PDF/PNG/JPEG可预览；DOCX/PPTX/XLSX/ZIP仅下载，旧二进制Office不支持。
+- 默认开发检查为文件格式/完整性/活动内容/压缩包边界校验。生产需实际扫描器；外部扫描失败或超时不放行。
+- 目前本地私有磁盘方案，不是云对象存储；反向代理、TLS、备份恢复、生产容量与扫描器均未验。
+- 不默认记录 HTTP access log，避免把短期下载token写入日志。部署时反向代理也应脱敏该路径。
+- 完整状态、证据及不能核验项见 [验收矩阵](../docs/v1-backend-acceptance.md) 与 [进度](../docs/v1-backend-progress.md)。
+
+## 当前工作区的 Node 运行时
+
+本机当前 shell 没有全局 `node/npm`。本次实际使用 Codex bundled Node 24.22.3；无需更改系统安装即可启动已安装好的前端：
+
+```sh
+cd /Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend
+VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
+  /Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node \
+  node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173
+```
+
+本次前端安装最终通过 `pnpm dlx npm@11.6.2 ci --ignore-scripts` 严格使用原 npm lock；未提交 pnpm lock，未变更前端依赖版本声明或 npm lock。

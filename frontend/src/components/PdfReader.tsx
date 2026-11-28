@@ -1,6 +1,7 @@
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+// The legacy bundle supplies PDF.js browser polyfills (including Map upsert).
+import { getDocument, GlobalWorkerOptions } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import { Message } from "./ui";
 

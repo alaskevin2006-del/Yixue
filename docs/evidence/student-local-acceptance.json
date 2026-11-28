@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-28",
+  "code_commit": "dd6f0ddb65df9688fed4dd48d6232d5ebbeb9697",
+  "entry": "Vite same-origin proxy, Chromium desktop, fresh context",
+  "email": "user-supplied student address (redacted)",
+  "domain_configuration": "default mail2.sysu.edu.cn; no YIXUE_EMAIL_DOMAINS override",
+  "mock": false,
+  "external_smtp_contacted": false,
+  "campus_delivery": "NOT_VERIFIED",
+  "runtime_frozen_openapi_paths": 40,
+  "new_user": "PASS: one local OTP, pending denies catalog, registration reload, editable nickname, query URL/banner retained",
+  "valid_session": "PASS: original query URL/banner, no additional OTP request",
+  "returning_user": "PASS: logout invalidates session, second fresh local OTP, same account/nickname, no second registration, query URL/banner retained",
+  "user_http_counts": {
+    "start_200": 2,
+    "verify_200": 2,
+    "register_200": 1
+  },
+  "private_temporary_state": "REMOVED: SQLite, files, SMTP originals, process logs; fresh in-memory browser context closed; no screenshots/storage export",
+  "status": "PASS",
+  "branch_after_local_rename": "fyq-后端",
+  "branch_ref_at_test": "dd6f0ddb65df9688fed4dd48d6232d5ebbeb9697"
+}

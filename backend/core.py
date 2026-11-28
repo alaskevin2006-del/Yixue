@@ -23,11 +23,10 @@ ADMIN_EMAILS = set(
 )
 MAX_FILE = int(os.environ.get("YIXUE_MAX_FILE_BYTES", 20 * 1024 * 1024))
 MAX_ATTACHMENTS = 10
-SMTP_HOST = os.environ.get("YIXUE_SMTP_HOST", "127.0.0.1")
-SMTP_PORT = int(os.environ.get("YIXUE_SMTP_PORT", "1025"))
-SMTP_MODE = os.environ.get("YIXUE_SMTP_MODE", "plain")
-if not PRODUCTION and SMTP_HOST not in ("127.0.0.1", "localhost", "::1"):
-    raise RuntimeError("Development SMTP must be loopback; real email is disabled")
+from .mail import MailConfig
+
+MAIL_CONFIG = MailConfig.from_env(os.environ)
+SMTP_HOST, SMTP_PORT, SMTP_MODE = MAIL_CONFIG.host, MAIL_CONFIG.port, MAIL_CONFIG.mode
 if PRODUCTION and (
     SMTP_MODE not in ("tls", "starttls")
     or not all(x.startswith("https://") for x in ORIGINS)

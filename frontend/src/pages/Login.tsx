@@ -92,7 +92,7 @@ export default function Login() {
           <div className="login-content">
             <h1 id="login-heading">登录逸学</h1>
             <p className="login-description muted">
-              使用校内邮箱验证码登录，首次验证自动建号
+              仅支持 @mail2.sysu.edu.cn 学生邮箱，首次验证自动建号
             </p>
             <form
               className="login-actions"
@@ -212,7 +212,7 @@ export default function Login() {
                   </div>
                 </details>
               )}
-              <span>仅限校内师生</span>
+              <span>仅支持中大学生邮箱</span>
             </div>
           </div>
         </section>

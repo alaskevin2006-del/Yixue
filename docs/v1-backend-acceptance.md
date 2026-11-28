@@ -53,3 +53,7 @@
 - 手机视口是 Chromium 模拟，不是真机 Android/iOS。
 - 本人编辑/撤回及完整后台由 HTTP 验证；原前端尚无对应完整页面，本轮不扩建新UI。
 - 原 Library 附件不可读，不能声称与仓库方案相同；见 [输入差异](v1-backend-progress.md)。
+
+## 学生域 / SMTP 增量
+
+上述18项为初次交付基线。后续学生域与SMTP修正的最新全量、专项TLS和真实浏览器错误展示证据见 [增量验收](v1-auth-mail-hardening.md)，保留早期日志以区分验证轮次。

@@ -90,6 +90,13 @@ def test_frontend_real_email_return_request_upload_preview_download(
             page.goto("http://127.0.0.1:5178/requests/" + req["id"])
             expect(page.get_by_role("heading", name="登录逸学")).to_be_visible()
             expect(page.get_by_text("本地演示账号")).to_have_count(0)
+            expect(
+                page.get_by_text("仅支持 @mail2.sysu.edu.cn 学生邮箱，首次验证自动建号")
+            ).to_be_visible()
+            page.get_by_label("校内邮箱", exact=True).fill("outside@external.test")
+            page.get_by_role("button", name="发送验证码", exact=True).click()
+            expect(page.get_by_role("alert")).to_contain_text("@mail2.sysu.edu.cn")
+            expect(page.get_by_label("验证码", exact=True)).to_have_count(0)
             page.get_by_label("校内邮箱", exact=True).fill("browser@example.test")
             page.get_by_role("button", name="发送验证码", exact=True).click()
             expect(page.get_by_label("验证码", exact=True)).to_be_visible()

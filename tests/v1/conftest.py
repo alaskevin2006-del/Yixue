@@ -30,7 +30,10 @@ class Server:
         self.smtp_port = port()
         self.process = None
         self.env = {
-            **os.environ,
+            **{k: v for k, v in os.environ.items() if not k.startswith("YIXUE_")},
+            "YIXUE_ENV": "development",
+            "YIXUE_SMTP_HOST": "127.0.0.1",
+            "YIXUE_SMTP_MODE": "plain",
             "PYTHONDONTWRITEBYTECODE": "1",
             "YIXUE_DATA_DIR": str(tmp / "data"),
             "YIXUE_SMTP_PORT": str(self.smtp_port),

@@ -1,14 +1,11 @@
 import secrets
 import time
-import re
-import smtplib
-import ssl
-import os
 import hmac
 from urllib.parse import unquote
-from email.message import EmailMessage
 from fastapi import HTTPException
 from .core import *
+from .identity import normalize_email, STUDENT_MESSAGE
+from .mail import send_code as deliver_code
 
 
 def fail(status, code, message):
@@ -32,6 +29,10 @@ def principal(request, c):
     ).fetchone()
     if not row:
         fail(401, "UNAUTHENTICATED", "请先登录")
+    try:
+        normalize_email(row["email"], DOMAINS)
+    except ValueError:
+        fail(401, "UNAUTHENTICATED", STUDENT_MESSAGE)
     return user_view(row)
 
 
@@ -41,28 +42,14 @@ def admin(user):
 
 
 def send_code(email, code):
-    msg = EmailMessage()
-    msg["From"] = os.environ.get("YIXUE_SMTP_FROM", "noreply@example.test")
-    msg["To"] = email
-    msg["Subject"] = "逸学登录验证码"
-    msg.set_content("验证码：" + code + "\n五分钟内有效，仅限使用一次。")
-    cls = smtplib.SMTP_SSL if SMTP_MODE == "tls" else smtplib.SMTP
-    with cls(SMTP_HOST, SMTP_PORT, timeout=10) as smtp:
-        if SMTP_MODE == "starttls":
-            smtp.starttls(context=ssl.create_default_context())
-        if os.environ.get("YIXUE_SMTP_USER"):
-            smtp.login(os.environ["YIXUE_SMTP_USER"], os.environ["YIXUE_SMTP_PASSWORD"])
-        smtp.send_message(msg)
+    deliver_code(MAIL_CONFIG, email, code)
 
 
 def start(body, request):
-    email = str(body.get("email", "")).strip().lower()
-    if (
-        not re.fullmatch(r"[a-z0-9.!#$%&\x27*+/=?^_`{|}~-]+@[a-z0-9.-]+", email)
-        or email.split("@")[-1] not in DOMAINS
-        or len(email) > 254
-    ):
-        fail(422, "VALIDATION_ERROR", "请使用允许的校内邮箱")
+    try:
+        email = normalize_email(body.get("email"), DOMAINS)
+    except ValueError:
+        fail(422, "VALIDATION_ERROR", STUDENT_MESSAGE)
     target = body.get("return_to", "/")
     if (
         not isinstance(target, str)
@@ -119,7 +106,14 @@ def verify(body, response):
         row = c.execute(
             "SELECT * FROM challenges WHERE id=?", (str(body.get("challenge_id", "")),)
         ).fetchone()
-        if (
+        try:
+            admitted_email = normalize_email(row["email"], DOMAINS) if row else None
+        except ValueError:
+            admitted_email = None
+        if row and admitted_email is None:
+            c.execute("UPDATE challenges SET consumed=1 WHERE id=?", (row["id"],))
+            error = (403, "FORBIDDEN", STUDENT_MESSAGE)
+        elif (
             not row
             or row["consumed"]
             or not row["delivered"]
@@ -141,13 +135,13 @@ def verify(body, response):
                 "INSERT OR IGNORE INTO users(id,email,role) VALUES(?,?,?)",
                 (
                     uid("u"),
-                    row["email"],
-                    "admin" if row["email"] in ADMIN_EMAILS else "user",
+                    admitted_email,
+                    "admin" if admitted_email in ADMIN_EMAILS else "user",
                 ),
             )
             user = user_view(
                 c.execute(
-                    "SELECT * FROM users WHERE email=?", (row["email"],)
+                    "SELECT * FROM users WHERE email=?", (admitted_email,)
                 ).fetchone()
             )
             c.execute(

@@ -101,3 +101,17 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 ```
 
 本次前端安装最终通过 `pnpm dlx npm@11.6.2 ci --ignore-scripts` 严格使用原 npm lock；未提交 pnpm lock，未变更前端依赖版本声明或 npm lock。
+
+## 发件配置最短接通路径
+
+先向**允许为逸学代发邮件**的服务取得 SMTP host、port、TLS方式（`tls` 隐式TLS或 `starttls`）、发件邮箱、SMTP用户名与授权码；若使用已获批准且无需认证的 relay，显式设 `YIXUE_SMTP_APPROVED_RELAY=true` 并同时留空用户名和密码。自有发件域按该服务商要求完成域名/DNS验证。通过部署环境的 secret 注入配置，**不要使用学生邮箱登录密码**，不要提交授权码。生产会拒绝缺失/占位host、不合法From、明文SMTP以及不成对的认证信息；开发仍只允许回环SMTP。配置仅代表可尝试连接，正式接通还需获准后验证投递、退信和校园收件策略，本轮没有实投。
+
+检查当前进程环境中的发件配置（不读取 `.env`，不查DNS、不连接、不发信，不输出host、发件邮箱、用户名、密码或验证码）：
+
+```sh
+.venv/bin/python -m backend.mail --diagnose
+```
+
+不传参数也只做同样的离线检查。非零退出表示配置无效；`configuration_valid_not_delivery_verified` 仅表示配置通过静态校验。环境参数模板见 `production.env.example`，隐式TLS与STARTTLS均使用默认可信CA并验证主机名，不能通过关闭校验绕过证书错误。
+
+邮箱域限制在发码、消费验证码和每次读取会话时共同执行。生产固定为 `mail2.sysu.edu.cn`，拒绝其他域与伪后缀；历史校外挑战不能创建账号、历史校外session也不能继续访问。大小写与首尾空白统一规范，隔离测试仍需显式 `example.test` 配置。

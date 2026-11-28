@@ -101,3 +101,11 @@ YIXUE_API_PROXY=http://127.0.0.1:8000
 前端关闭 Mock 的桌面/手机视口主链已实际执行，PDF.js 官方 legacy 构建解决现有浏览器缺少 Map upsert 的渲染错误。本人管理及完整后台接口已有后端 HTTP 验证，原前端尚无对应完整管理页面。
 
 校园邮件实投、生产杀毒器、生产容量、云存储、真机与正式部署未验；未发真实邮件、导入真实课件、读取生产凭证、推送或合并。运行时测试数据、邮箱原件、token 与私有文件不提交仓库。
+
+### 同日增量：学生域与发件配置收紧
+
+[统一邮箱规则](../backend/identity.py) 同时覆盖发码、验码及每次会话检查，遗留校外session拒绝、校外challenge消费失效；生产默认精确学生域不变，合成域仅隔离开发配置。登录页显式说明仅支持 `@mail2.sysu.edu.cn`，校外地址展示后端友好错误。
+
+[SMTP适配器](../backend/mail.py) 为隐式TLS显式传入默认可信SSLContext；STARTTLS同样验证证书及主机名，认证在TLS完成后进行。生产校验host、port、From和用户名/密码配对；无认证relay需显式声明已批准。`python -m backend.mail --diagnose` 仅静态校验当前环境，不联系外部服务、不发信、不输出凭证。
+
+配置接通说明见 [README](../backend/README.md#发件配置最短接通路径)。本轮仍未获正式SMTP配置、未校园实投，未推送/部署。

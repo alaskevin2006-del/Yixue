@@ -856,7 +856,10 @@ def test_default_student_domain_and_production_configuration(tmp_path):
         env={**env, "YIXUE_ENV": "production"},
         capture_output=True,
     )
-    assert result.returncode != 0 and b"Production requires" in result.stderr
+    assert (
+        result.returncode != 0
+        and b"YIXUE_SMTP_PORT must be an explicit valid port" in result.stderr
+    )
 
 
 def test_local_hundred_concurrent_reads(server, pdf):

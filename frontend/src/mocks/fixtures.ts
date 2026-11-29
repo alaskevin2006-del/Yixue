@@ -19,6 +19,7 @@ const types = [
 
 export const catalog: Catalog = {
   colleges,
+  years: [2024, 2025, 2026],
   resource_types: types,
   grades: [
     { value: 1, label: "大一" },
@@ -97,7 +98,7 @@ const exampleResources: ResourceDetail[] = samples.map(
       id,
       archive_code: `ARC-${String(index + 1).padStart(3, "0")}`,
       title,
-      course: category(course.id, course.name),
+      course,
       colleges: colleges.filter((college) =>
         course.college_ids.includes(college.id),
       ),
@@ -133,7 +134,11 @@ export const resources: ResourceDetail[] = [
     archive_code: `ARC-${String(exampleResources.length + index + 1).padStart(3, "0")}`,
     title:
       localPdfTitles[file.filename] ?? file.filename.replace(/\.pdf$/i, ""),
-    course: category("local-sample", "本地测试资料"),
+    course: {
+      ...category("local-sample", "本地测试资料"),
+      college_ids: [],
+      aliases: [],
+    },
     colleges: [],
     grades: [],
     semester: null,

@@ -1,132 +1,88 @@
+import * as contract from "./generated/api";
+import { ApiError, unwrap } from "./transport";
+import { listParams } from "./query";
 import type {
-  Authenticated,
-  VerifyResult,
-  RegistrationInfo,
-  Catalog,
-  Course,
   CreateResource,
-  Dashboard,
-  EmailChallenge,
-  FileAccess,
   Page,
   ResourceDetail,
-  ResourceSummary,
   RequestItem,
-  UploadConfig,
   UploadInit,
-  UploadPlan,
-  UploadState,
-  User,
 } from "./types";
+export { ApiError, setUnauthorizedHandler } from "./transport";
 
 export const mockEnabled =
   import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS !== "false";
-const base = "/api/v1";
 
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-    public readonly code?: string,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-let onUnauthorized: (() => void) | undefined;
-
-export function setUnauthorizedHandler(handler: () => void) {
-  onUnauthorized = handler;
-}
-
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${base}${path}`, {
-    credentials: "same-origin",
-    ...options,
-  });
-  if (response.status === 401 && !path.startsWith("/auth/")) onUnauthorized?.();
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload || payload.code !== "OK") {
-    const message =
-      typeof payload?.message === "string"
-        ? payload.message
-        : "接口暂时无法访问，请重试。";
-    throw new ApiError(
-      response.status,
-      message,
-      typeof payload?.code === "string" ? payload.code : undefined,
-    );
-  }
-  return payload.data;
-}
-
-function post<T>(
-  path: string,
-  data: unknown,
-  extraHeaders?: Record<string, string>,
-) {
-  return request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...extraHeaders },
-    body: JSON.stringify(data),
-  });
-}
-
+/** Thin UI adapter: generated functions own every JSON endpoint/body/response. */
 export const api = {
   async session(signal?: AbortSignal) {
     try {
-      return await request<User>("/auth/me", { signal });
+      return await unwrap(contract.getAuthMe({ signal }));
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) return null;
       throw error;
     }
   },
-  logout: () => request<null>("/auth/logout", { method: "POST" }),
+  logout: () => unwrap(contract.postAuthLogout()),
   startEmailLogin: (email: string, returnTo: string) =>
-    post<EmailChallenge>("/auth/start", { email, return_to: returnTo }),
+    unwrap(contract.postAuthStart({ email, return_to: returnTo })),
   verifyEmail: (challengeId: string, code: string) =>
-    post<VerifyResult>("/auth/verify", { challenge_id: challengeId, code }),
+    unwrap(contract.postAuthVerify({ challenge_id: challengeId, code })),
   registration: (signal?: AbortSignal) =>
-    request<RegistrationInfo>("/auth/registration", { signal }),
+    unwrap(contract.getAuthRegistration({ signal })),
   register: (displayName: string) =>
-    post<Authenticated>("/auth/register", { display_name: displayName }),
-  catalog: (signal?: AbortSignal) => request<Catalog>("/catalog", { signal }),
+    unwrap(contract.postAuthRegister({ display_name: displayName })),
+  catalog: (signal?: AbortSignal) => unwrap(contract.getCatalog({ signal })),
   courses: (params: string, signal?: AbortSignal) =>
-    request<Page<Course>>(`/courses?${params}`, { signal }),
+    unwrap(contract.getCourses(listParams(params), { signal })),
   course: (id: string, signal?: AbortSignal) =>
-    request<Course>(`/courses/${encodeURIComponent(id)}`, { signal }),
-  resources: (params: string, signal?: AbortSignal) =>
-    request<Page<ResourceSummary>>(`/resources?${params}`, { signal }),
-  resource: (id: string, signal?: AbortSignal) =>
-    request<ResourceDetail>(`/resources/${encodeURIComponent(id)}`, { signal }),
-  requests: (params: string, signal?: AbortSignal) =>
-    request<Page<RequestItem>>(`/requests?${params}`, { signal }),
-  requestDetails: (id: string, signal?: AbortSignal) =>
-    request<RequestItem>(`/requests/${encodeURIComponent(id)}`, { signal }),
+    unwrap(contract.getCoursesById(encodeURIComponent(id), { signal })),
+  resources: (
+    params: string,
+    signal?: AbortSignal,
+  ): Promise<Page<ResourceDetail>> =>
+    unwrap(contract.getResources(listParams(params), { signal })),
+  resource: (id: string, signal?: AbortSignal): Promise<ResourceDetail> =>
+    unwrap(contract.getResourcesById(encodeURIComponent(id), { signal })),
+  requests: (
+    params: string,
+    signal?: AbortSignal,
+  ): Promise<Page<RequestItem>> =>
+    unwrap(contract.getRequests(listParams(params), { signal })),
+  requestDetails: (id: string, signal?: AbortSignal): Promise<RequestItem> =>
+    unwrap(contract.getRequestsById(encodeURIComponent(id), { signal })),
   uploadConfig: (signal?: AbortSignal) =>
-    request<UploadConfig>("/uploads/config", { signal }),
-  planUpload: (file: UploadInit) => post<UploadPlan>("/uploads/presign", file),
+    unwrap(contract.getUploadsConfig({ signal })),
+  planUpload: (file: UploadInit) => unwrap(contract.postUploadsPresign(file)),
   finishUpload: (id: string) =>
-    post<UploadState>(`/uploads/${encodeURIComponent(id)}/complete`, {}),
+    unwrap(contract.postUploadsByIdComplete(encodeURIComponent(id))),
   uploadState: (id: string, signal?: AbortSignal) =>
-    request<UploadState>(`/uploads/${encodeURIComponent(id)}`, { signal }),
+    unwrap(contract.getUploadsById(encodeURIComponent(id), { signal })),
   cancelUpload: (id: string) =>
-    request<null>(`/uploads/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  createResource: (fields: CreateResource, key: string) =>
-    post<ResourceDetail>("/resources", fields, { "Idempotency-Key": key }),
+    unwrap(contract.deleteUploadsById(encodeURIComponent(id))),
+  createResource: (
+    fields: CreateResource,
+    key: string,
+  ): Promise<ResourceDetail> =>
+    unwrap(
+      contract.postResources(fields, { headers: { "Idempotency-Key": key } }),
+    ),
   previewFile: (id: string, resourceId: string, signal?: AbortSignal) =>
-    request<FileAccess>(
-      `/files/${encodeURIComponent(id)}/preview?${new URLSearchParams({ resource_id: resourceId })}`,
-      { signal, cache: "no-store" },
+    unwrap(
+      contract.getFilesByIdPreview(
+        encodeURIComponent(id),
+        { resource_id: resourceId },
+        { signal, cache: "no-store" },
+      ),
     ),
   downloadFile: (id: string, resourceId: string) =>
-    request<FileAccess>(`/files/${encodeURIComponent(id)}/download`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ resource_id: resourceId }),
-      cache: "no-store",
-    }),
+    unwrap(
+      contract.postFilesByIdDownload(
+        encodeURIComponent(id),
+        { resource_id: resourceId },
+        { cache: "no-store" },
+      ),
+    ),
   dashboard: (signal?: AbortSignal) =>
-    request<Dashboard>("/admin/dashboard", { signal }),
+    unwrap(contract.getAdminDashboard({ signal })),
 };

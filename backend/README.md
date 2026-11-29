@@ -119,3 +119,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 ## 邮箱验证与首次注册
 
 `POST /auth/verify` 现在返回带 `status` 的分支结构，不再直接返回 User；前后端需同步更新。新增 `GET /auth/registration`、`POST /auth/register`。详见 [注册交接](../docs/v1-registration-handoff.md)。启动时只增补 `users.display_name` 和 `pending_registrations`，不清空旧用户或会话；已有用户不会重新注册。服务端邮箱域校验与真实 OTP 证明邮箱控制权共同执行，不能仅凭后缀登录。
+
+## B11 生成契约
+
+当前前端已使用Orval生成调用与类型。更改schema后先运行 `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/freeze-openapi.py`，再在frontend运行 `npm run api:generate`。提交前运行冻结 `--check`、`npm run api:check`、`npm run test:api` 及build/lint。生成依赖要求Node>=22.18.0，详见 [B11交接](../docs/v1-b11-generated-contract.md)。旧独立frontend-v1不能直接消费当前verify分支契约。

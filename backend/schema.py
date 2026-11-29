@@ -76,16 +76,21 @@ class Course(Category):
     aliases: List[str]
 
 
-class Choice(BaseModel):
-    value: object
+class GradeChoice(BaseModel):
+    value: Literal[1, 2, 3, 4]
+    label: str
+
+
+class SemesterChoice(BaseModel):
+    value: Literal["first", "second"]
     label: str
 
 
 class Catalog(BaseModel):
     colleges: List[Category]
     resource_types: List[Category]
-    grades: List[Choice]
-    semesters: List[Choice]
+    grades: List[GradeChoice]
+    semesters: List[SemesterChoice]
     years: List[int]
 
 
@@ -119,8 +124,8 @@ class Resource(BaseModel):
     colleges: List[Category]
     course: Course
     resource_type: Category
-    grades: List[int]
-    semester: Optional[str]
+    grades: List[Literal[1, 2, 3, 4]]
+    semester: Optional[Literal["first", "second"]]
     year: Optional[int]
     source: Optional[str]
     version: Optional[str]
@@ -142,7 +147,7 @@ class RequestFields(Input):
     college_ids: List[str] = []
     course_id: Optional[str] = None
     type_id: Optional[str] = None
-    grades: List[int] = []
+    grades: List[Literal[1, 2, 3, 4]] = []
     semester: Optional[Literal["first", "second"]] = None
     year: Optional[int] = None
 
@@ -154,8 +159,8 @@ class RequestItem(BaseModel):
     colleges: List[Category]
     course: Optional[Course]
     resource_type: Optional[Category]
-    grades: List[int]
-    semester: Optional[str]
+    grades: List[Literal[1, 2, 3, 4]]
+    semester: Optional[Literal["first", "second"]]
     year: Optional[int]
     status: Literal["open", "completed", "closed"]
     submission_count: int
@@ -218,8 +223,8 @@ class Categories(Input):
     college_ids: Optional[List[str]] = None
     course_id: Optional[str] = None
     type_id: Optional[str] = None
-    grades: Optional[List[int]] = None
-    semester: Optional[str] = None
+    grades: Optional[List[Literal[1, 2, 3, 4]]] = None
+    semester: Optional[Literal["first", "second"]] = None
     year: Optional[int] = None
 
 
@@ -325,6 +330,16 @@ def install(app):
                 continue
             short = path[len("/api/v1") :]
             for method, op in ops.items():
+                op["tags"] = ["v1"]
+                # Stable IDs are the generated frontend function names.
+                op["operationId"] = method + "".join(
+                    (
+                        ("By" + part[1:-1].title())
+                        if part.startswith("{")
+                        else "".join(word.title() for word in part.split("-"))
+                    )
+                    for part in short.strip("/").split("/")
+                )
                 inp = None
                 output = None
                 is_page = False
@@ -428,7 +443,53 @@ def install(app):
                         "status",
                     ):
                         op["parameters"].append(
-                            {"name": name, "in": "query", "schema": {"type": "string"}}
+                            {
+                                "name": name,
+                                "in": "query",
+                                "schema": {
+                                    "type": "string",
+                                    **(
+                                        {
+                                            "enum": {
+                                                "sort": [
+                                                    "latest",
+                                                    "year_desc",
+                                                    "popular",
+                                                ],
+                                                "review_status": [
+                                                    "pending",
+                                                    "approved",
+                                                    "rejected",
+                                                ],
+                                                "visibility": [
+                                                    "published",
+                                                    "hidden",
+                                                    "withdrawn",
+                                                ],
+                                                "safety_status": [
+                                                    "checking",
+                                                    "passed",
+                                                    "failed",
+                                                ],
+                                                "status": [
+                                                    "open",
+                                                    "completed",
+                                                    "closed",
+                                                ],
+                                            }[name]
+                                        }
+                                        if name
+                                        in (
+                                            "sort",
+                                            "review_status",
+                                            "visibility",
+                                            "safety_status",
+                                            "status",
+                                        )
+                                        else {}
+                                    ),
+                                },
+                            }
                         )
                     for name in (
                         "college_ids",
@@ -446,7 +507,22 @@ def install(app):
                                 "explode": True,
                                 "schema": {
                                     "type": "array",
-                                    "items": {"type": "string"},
+                                    "items": (
+                                        {"type": "integer", "enum": [1, 2, 3, 4]}
+                                        if name == "grades"
+                                        else (
+                                            {
+                                                "type": "string",
+                                                "enum": ["first", "second"],
+                                            }
+                                            if name == "semesters"
+                                            else (
+                                                {"type": "integer"}
+                                                if name == "years"
+                                                else {"type": "string"}
+                                            )
+                                        )
+                                    ),
                                 },
                             }
                         )
@@ -502,10 +578,20 @@ def install(app):
                         "data": data_schema,
                     },
                 }
+                envelope_name = (
+                    output.__name__ + ("Page" if is_page else "") if output else "Null"
+                ) + "Response"
+                components[envelope_name] = envelope
                 op["responses"] = {
                     success: {
                         "description": "Success",
-                        "content": {"application/json": {"schema": envelope}},
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/" + envelope_name
+                                }
+                            }
+                        },
                     }
                 }
                 error = {
@@ -517,6 +603,7 @@ def install(app):
                         "data": {"type": "null"},
                     },
                 }
+                components["ErrorResponse"] = error
                 for status in (
                     "400",
                     "401",
@@ -533,7 +620,11 @@ def install(app):
                 ):
                     op["responses"][status] = {
                         "description": "Business error",
-                        "content": {"application/json": {"schema": error}},
+                        "content": {
+                            "application/json": {
+                                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                            }
+                        },
                     }
                 if short.endswith("/content"):
                     op["parameters"].append(

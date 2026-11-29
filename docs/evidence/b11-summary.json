@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-29",
+  "timezone": "Asia/Shanghai",
+  "branch": "fyq-后端",
+  "base_commit": "d5ee2f657e71d11adeb7725466f23615380d9f7a",
+  "full_suite": "....................................................                     [100%]\n52 passed in 66.47s (0:01:06)",
+  "frontend": "TypeScript/build/ESLint exit 0 before and after clean npm ci; existing PDF chunk warning only",
+  "clean_install": "npm ci --ignore-scripts --no-audit --no-fund exit 0; 328 packages installed; existing ESLint deprecation notice",
+  "generator": {
+    "orval": "8.50.0",
+    "node_minimum": ">=22.18.0",
+    "esbuild": "0.28.2",
+    "existing_package_version_changes": [],
+    "runtime_frozen_paths": 40,
+    "v1_operations": 49,
+    "check": "Deliberate generated drift detected; check preserved worktree bytes: PASS\nClean regeneration byte comparison: PASS\nClean regeneration byte comparison: PASS\nFrozen OpenAPI matches runtime: 40 paths"
+  },
+  "current_ui_json_methods_using_generated_calls": 22,
+  "wire_assertions": [
+    "six repeated-key filter arrays and exact returned IDs",
+    "empty items/total",
+    "new and old real OTP registration/login; pending refresh and query return",
+    "existing-session bypass without OTP",
+    "idempotency same key/body returns same ID",
+    "cancel/logout null",
+    "PDF upload/preview/download bytes and server restart",
+    "request list expected ID and existing admin dashboard successful shape"
+  ],
+  "transport_tests": "3/3 loopback fixtures; not business backend acceptance",
+  "mock": "Mock registration + generated calls + repeated filters + response model comparison: PASS (UI/contract smoke only, not backend evidence)",
+  "artifact_sha256": {
+    "openapi.json": "b54b2846f0e17b5150e8d1e1be5cceff378e79573a6129f4155bf5d9abf03904",
+    "frontend/src/api/generated/api.ts": "be489b77cab79a39302f5a0ce9bb8cd1bd4ce35cc0ff650cd15b4a063e199581",
+    "frontend/package-lock.json": "e94b45a6bf903a45aeb802acfab814713e3af8a75bb31b97e5a915f76d8bdff5"
+  },
+  "production_or_external_smtp": false,
+  "push_merge_deploy": false,
+  "remaining": [
+    "old independent frontend-v1 requires coordinated auth update",
+    "full personal-management/admin UI not in this scope",
+    "production SMTP/campus delivery/HTTPS/scanner/backup/capacity/real device verification",
+    "generated TypeScript is not complete runtime response validation"
+  ]
+}

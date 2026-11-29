@@ -62,3 +62,7 @@
 4. **生产未验**：正式发信/校园收件、HTTPS代理、生产扫描器/备份恢复、真实主机100人混合负载、真机移动端、复杂课件兼容性。没有从其他项目寻找凭证；本轮不具备校园实投结果。
 
 本地改名时实际命令为 `git branch -m fyq-后端`（未用-M），随后 `git branch --show-current` 输出 `fyq-后端`，`git show-ref --verify refs/heads/fyq-后端` 输出测试代码commit `dd6f0ddb65df9688fed4dd48d6232d5ebbeb9697`。本文件及收据的后续文档提交会推进该本地ref；最终SHA以交付回复为准。
+
+## 2026-11-29 B11增量
+
+此前“OpenAPI部分类型过宽、未接Orval”的记录已由本地B11增量推进：生成调用进入现有页面，冻结/生成检查、重复键筛选、null与文件链均有新增回归。当前实现和证据以 [B11生成契约交接](v1-b11-generated-contract.md) 为准；原独立frontend-v1版本及生产未验边界不变。

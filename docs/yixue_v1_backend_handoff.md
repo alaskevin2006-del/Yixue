@@ -61,7 +61,7 @@ YIXUE_API_PROXY=http://127.0.0.1:8000
 | 获取上传限制 | `GET /uploads/config` | 返回 `max_file_size_bytes`、`allowed_extensions`、`max_attachments`。 |
 | 申请上传计划 | `POST /uploads/presign` | 请求 `{ filename, size_bytes, content_type }`。返回 `{ upload_id, method, url, headers, expires_at, form_fields? }`。 |
 | 上传文件 | 按上传计划访问 `url` | `PUT` 发送原始文件，`POST` 使用 `form_fields` 和名为 `file` 的表单字段。前端按计划附上 `headers`。 |
-| 确认传输 | `POST /uploads/:id/complete` | 请求体 `{}`，返回 `{ upload_id, status, file_id, filename, reason }`。 |
+| 确认传输 | `POST /uploads/:id/complete` | 允许空请求体或 `{}`，返回 `{ upload_id, status, file_id, filename, reason }`。 |
 | 查询检查结果 | `GET /uploads/:id` | `checking` 时前端每 2 秒轮询，最多 25 次。`ready` 必须带 `file_id`，`failed` 建议提供可展示的 `reason`。 |
 | 移除或失败清理 | `DELETE /uploads/:id` | 清理未发布上传，返回成功 JSON。 |
 | 提交资料 | `POST /resources` | JSON 提交资料字段，带 `Idempotency-Key` 请求头，成功返回 `ResourceDetail`。 |
@@ -113,3 +113,7 @@ YIXUE_API_PROXY=http://127.0.0.1:8000
 [SMTP适配器](../backend/mail.py) 为隐式TLS显式传入默认可信SSLContext；STARTTLS同样验证证书及主机名，认证在TLS完成后进行。生产校验host、port、From和用户名/密码配对；无认证relay需显式声明已批准。`python -m backend.mail --diagnose` 仅静态校验当前环境，不联系外部服务、不发信、不输出凭证。
 
 配置接通说明见 [README](../backend/README.md#发件配置最短接通路径)。本轮仍未获正式SMTP配置、未校园实投，未推送/部署。
+
+## 2026-11-29 B11增量
+
+此前“OpenAPI部分类型过宽、未接Orval”的记录已由本地B11增量推进：生成调用进入现有页面，冻结/生成检查、重复键筛选、null与文件链均有新增回归。当前实现和证据以 [B11生成契约交接](v1-b11-generated-contract.md) 为准；原独立frontend-v1版本及生产未验边界不变。

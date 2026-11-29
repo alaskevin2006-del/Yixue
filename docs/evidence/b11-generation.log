@@ -1,0 +1,4 @@
+Deliberate generated drift detected; check preserved worktree bytes: PASS
+Clean regeneration byte comparison: PASS
+Clean regeneration byte comparison: PASS
+Frozen OpenAPI matches runtime: 40 paths

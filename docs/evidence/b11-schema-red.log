@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_schema_enums_nullability_and_exploded_filters ______________
+
+server = <conftest.Server object at 0x108fff5e0>
+
+    def test_schema_enums_nullability_and_exploded_filters(server):
+        spec = httpx.get(server.url + '/openapi.json', trust_env=False).json()
+        schemas = spec['components']['schemas']
+        for name in ('Resource', 'RequestItem'):
+            fields = schemas[name]['properties']
+>           assert fields['grades']['items']['enum'] == [1, 2, 3, 4]
+E           KeyError: 'enum'
+
+tests/v1/test_openapi_generation.py:12: KeyError
+=========================== short test summary info ============================
+FAILED tests/v1/test_openapi_generation.py::test_schema_enums_nullability_and_exploded_filters
+1 failed in 0.77s

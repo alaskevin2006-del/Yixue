@@ -30,14 +30,7 @@ function transfer(
     request.ontimeout = () => reject(new Error("附件传输超时，请重试。"));
     request.onabort = () =>
       reject(signal.reason ?? new DOMException("上传已取消", "AbortError"));
-    if (plan.method === "PUT") request.send(file);
-    else {
-      const fields = new FormData();
-      for (const [name, value] of Object.entries(plan.form_fields ?? {}))
-        fields.append(name, value);
-      fields.append("file", file);
-      request.send(fields);
-    }
+    request.send(file); // The generated V1 UploadPlan only permits raw PUT.
   });
 }
 

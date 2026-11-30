@@ -1,0 +1,49 @@
+run,instrumented,phase,operation,attempted,valid_success,http_codes,errors,p50_ms,p95_ms,p99_ms,bytes_received,actual_ops_per_second
+unmodified,False,mixed,search,1000,1000,"{""200"": 1000}",{},366.484,1786.481,3146.718,1019000,49.363
+unmodified,False,mixed,detail,1000,1000,"{""200"": 1000}",{},152.973,408.939,553.274,973000,49.363
+unmodified,False,mixed,authorize,1000,1000,"{""200"": 1000}",{},52.577,101.063,323.761,242000,49.363
+unmodified,False,mixed,download,1000,1000,"{""200"": 1000}",{},179.152,276.914,302.755,1049184000,49.363
+unmodified,False,control,search,1000,1000,"{""200"": 1000}",{},371.651,1689.611,2344.148,1019000,49.03
+unmodified,False,control,detail,1000,1000,"{""200"": 1000}",{},138.046,402.407,490.129,973000,49.03
+unmodified,False,control,authorize,0,0,{},{},,,,0,0.0
+unmodified,False,control,download,0,0,{},{},,,,0,0.0
+course_cache,False,mixed,search,1000,1000,"{""200"": 1000}",{},260.509,1468.16,1915.002,1019000,51.264
+course_cache,False,mixed,detail,1000,1000,"{""200"": 1000}",{},108.059,273.087,548.588,973000,51.264
+course_cache,False,mixed,authorize,1000,1000,"{""200"": 1000}",{},56.203,106.06,404.57,242000,51.264
+course_cache,False,mixed,download,1000,1000,"{""200"": 1000}",{},186.548,247.573,265.096,1049184000,51.264
+course_cache,False,control,search,1000,1000,"{""200"": 1000}",{},261.217,1473.004,1920.326,1019000,50.392
+course_cache,False,control,detail,1000,1000,"{""200"": 1000}",{},86.906,263.978,288.373,973000,50.392
+course_cache,False,control,authorize,0,0,{},{},,,,0,0.0
+course_cache,False,control,download,0,0,{},{},,,,0,0.0
+course_cache_repeat,False,mixed,search,1000,1000,"{""200"": 1000}",{},260.121,1472.698,2036.123,1019000,50.979
+course_cache_repeat,False,mixed,detail,1000,1000,"{""200"": 1000}",{},106.319,278.721,439.935,973000,50.979
+course_cache_repeat,False,mixed,authorize,1000,1000,"{""200"": 1000}",{},55.09,85.011,303.492,242000,50.979
+course_cache_repeat,False,mixed,download,1000,1000,"{""200"": 1000}",{},193.469,253.415,270.963,1049184000,50.979
+course_cache_repeat,False,control,search,1000,1000,"{""200"": 1000}",{},261.673,1367.295,1830.753,1019000,50.724
+course_cache_repeat,False,control,detail,1000,1000,"{""200"": 1000}",{},93.945,269.766,326.94,973000,50.724
+course_cache_repeat,False,control,authorize,0,0,{},{},,,,0,0.0
+course_cache_repeat,False,control,download,0,0,{},{},,,,0,0.0
+instrumented_baseline_pilot,True,mixed,search,1000,1000,"{""200"": 1000}",{},413.705,1475.523,2030.358,1019000,50.475
+instrumented_baseline_pilot,True,mixed,detail,1000,1000,"{""200"": 1000}",{},159.448,451.114,703.432,973000,50.475
+instrumented_baseline_pilot,True,mixed,authorize,1000,1000,"{""200"": 1000}",{},60.864,115.812,361.34,242000,50.475
+instrumented_baseline_pilot,True,mixed,download,1000,1000,"{""200"": 1000}",{},209.142,284.994,329.519,1049184000,50.475
+instrumented_baseline_pilot,True,control,search,1000,1000,"{""200"": 1000}",{},419.452,1605.411,2540.468,1019000,50.38
+instrumented_baseline_pilot,True,control,detail,1000,1000,"{""200"": 1000}",{},138.764,449.41,523.478,973000,50.38
+instrumented_baseline_pilot,True,control,authorize,0,0,{},{},,,,0,0.0
+instrumented_baseline_pilot,True,control,download,0,0,{},{},,,,0,0.0
+instrumented_baseline_serial,True,mixed,search,1000,1000,"{""200"": 1000}",{},417.246,1589.019,2039.868,1019000,50.16
+instrumented_baseline_serial,True,mixed,detail,1000,1000,"{""200"": 1000}",{},176.256,498.49,824.198,973000,50.16
+instrumented_baseline_serial,True,mixed,authorize,1000,1000,"{""200"": 1000}",{},62.144,126.921,422.182,242000,50.16
+instrumented_baseline_serial,True,mixed,download,1000,1000,"{""200"": 1000}",{},208.706,260.578,396.205,1049184000,50.16
+instrumented_baseline_serial,True,control,search,1000,1000,"{""200"": 1000}",{},407.876,1708.562,2546.137,1019000,50.385
+instrumented_baseline_serial,True,control,detail,1000,1000,"{""200"": 1000}",{},151.993,452.299,537.579,973000,50.385
+instrumented_baseline_serial,True,control,authorize,0,0,{},{},,,,0,0.0
+instrumented_baseline_serial,True,control,download,0,0,{},{},,,,0,0.0
+instrumented_course_cache,True,mixed,search,1000,1000,"{""200"": 1000}",{},276.289,1491.191,1909.258,1019000,49.672
+instrumented_course_cache,True,mixed,detail,1000,1000,"{""200"": 1000}",{},121.354,288.123,541.612,973000,49.672
+instrumented_course_cache,True,mixed,authorize,1000,1000,"{""200"": 1000}",{},54.88,92.107,184.399,242000,49.672
+instrumented_course_cache,True,mixed,download,1000,1000,"{""200"": 1000}",{},187.214,231.473,241.931,1049184000,49.672
+instrumented_course_cache,True,control,search,1000,1000,"{""200"": 1000}",{},270.509,1489.449,1943.072,1019000,50.697
+instrumented_course_cache,True,control,detail,1000,1000,"{""200"": 1000}",{},97.087,274.269,306.557,973000,50.697
+instrumented_course_cache,True,control,authorize,0,0,{},{},,,,0,0.0
+instrumented_course_cache,True,control,download,0,0,{},{},,,,0,0.0

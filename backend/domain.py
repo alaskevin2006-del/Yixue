@@ -249,9 +249,15 @@ def filtered(c, items, q):
                 }
             ]
     if keyword:
+        # Reuse course data only within this search and its current transaction.
+        # A subsequent search must observe category edits immediately.
+        courses = {}
 
         def matches(i):
-            course = get(c, "course", i.get("course_id")) or {}
+            course_id = i.get("course_id")
+            if course_id not in courses:
+                courses[course_id] = get(c, "course", course_id) or {}
+            course = courses[course_id]
             return (
                 keyword
                 in " ".join(

@@ -1,0 +1,47 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_search_course_reads_scale_with_courses_and_refresh_each_call _______
+
+tmp_path = PosixPath('/private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/pytest-of-s18859psp/pytest-426/test_search_course_reads_scale0')
+
+    def test_search_course_reads_scale_with_courses_and_refresh_each_call(tmp_path):
+        # Real SQLite trace, no mocked get(): N resources sharing a course must not
+        # cause N identical SELECT+JSON decodes inside the same search snapshot.
+        script = r'''
+    from backend import core, domain
+    from starlette.datastructures import QueryParams
+    with core.db() as conn:
+        core.put(conn, "course", {"id": "a", "name": "Anatomy", "aliases": ["Straße", "OLDALIAS"]})
+        core.put(conn, "course", {"id": "b", "name": "Physiology", "aliases": []})
+        items = [{"id": str(i), "title": "Lecture", "course_id": "a", "created_at": "2026"} for i in range(100)]
+        items += [{"id": "other", "title": "Lecture", "course_id": "b", "created_at": "2026"}]
+        queries = []
+        conn.set_trace_callback(queries.append)
+        matches = domain.filtered(conn, items, QueryParams("keyword=STRASSE"))
+        assert len(matches) == 100 and "other" not in {x["id"] for x in matches}
+        selects = [sql for sql in queries if sql.startswith("SELECT data FROM objects WHERE kind='course'")]
+        assert len(selects) <= 2, "duplicate course SELECT count: %d for only 2 courses" % len(selects)
+        # A second invocation, even in the same transaction, observes changed data.
+        core.put(conn, "course", {"id": "a", "name": "Anatomy", "aliases": ["NEWALIAS"]})
+        assert domain.filtered(conn, items, QueryParams("keyword=OLDALIAS")) == []
+        assert len(domain.filtered(conn, items, QueryParams("keyword=NEWALIAS"))) == 100
+    print("course SELECT budget and per-call freshness verified")
+    '''
+        env = {k: v for k, v in os.environ.items() if not k.startswith("YIXUE_")}
+        env.update(YIXUE_DATA_DIR=str(tmp_path / "isolated"), YIXUE_ENV="development",
+                   YIXUE_SMTP_HOST="127.0.0.1", YIXUE_SMTP_MODE="plain",
+                   PYTHONDONTWRITEBYTECODE="1")
+        result = subprocess.run([PYTHON, "-c", script], cwd=ROOT, env=env,
+                                capture_output=True, text=True)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 14, in <module>
+E         AssertionError: duplicate course SELECT count: 101 for only 2 courses
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-c', '\nfrom bac...t):\n  File "<string>", line 14, in <module>\nAssertionError: duplicate course SELECT count: 101 for only 2 courses\n').returncode
+
+tests/v1/test_search_course_reads.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/v1/test_search_course_reads.py::test_search_course_reads_scale_with_courses_and_refresh_each_call
+1 failed, 1 passed in 0.79s

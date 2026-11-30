@@ -111,6 +111,11 @@ def test_app_backup_restore_snapshot_over_http(server, pdf, tmp_path):
     server.stop()
     result = backup_cli("restore", backup, restored)
     assert result.returncode == 0, result.stderr
+    moved_source = tmp_path / "source-moved-away"
+    moved_backup = tmp_path / "backup-moved-away"
+    source.rename(moved_source)
+    backup.rename(moved_backup)
+    assert not source.exists() and not backup.exists()
     server.env["YIXUE_DATA_DIR"] = str(restored)
     server.start()
     assert data(reader.get("/resources/" + visible["id"]))["title"] == body["title"]
@@ -126,10 +131,42 @@ def test_app_backup_restore_snapshot_over_http(server, pdf, tmp_path):
     assert (
         hashlib.sha256(actual.content).hexdigest() == manifest["files"][fid]["sha256"]
     )
-    assert backup_cli("restore", backup, restored).returncode != 0
-    (backup / "files" / fid).write_bytes(b"tampered")
+    download = data(
+        reader.post("/files/" + fid + "/download", json={"resource_id": visible["id"]})
+    )
+    downloaded = reader.get(download["url"].removeprefix("/api/v1"))
+    assert downloaded.status_code == 200 and downloaded.content == pdf
+    assert "attachment" in downloaded.headers["content-disposition"]
+    assert (
+        hashlib.sha256(downloaded.content).hexdigest()
+        == manifest["files"][fid]["sha256"]
+    )
+    assert not source.exists() and not backup.exists()
+    (tmp_path / "restore-isolation-result.json").write_text(
+        json.dumps(
+            {
+                "old_source_absent_before_and_after_http": True,
+                "old_backup_absent_before_and_after_http": True,
+                "restored_app_root": "restored",
+                "old_title_retained": True,
+                "hidden_public_status": 404,
+                "hidden_admin_visibility": "hidden",
+                "after_backup_resource_status": 404,
+                "audit_count_at_backup_and_restore": audit_before,
+                "preview_status": actual.status_code,
+                "download_status": downloaded.status_code,
+                "download_bytes": len(downloaded.content),
+                "download_sha256": hashlib.sha256(downloaded.content).hexdigest(),
+                "manifest_sha256": manifest["files"][fid]["sha256"],
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    assert backup_cli("restore", moved_backup, restored).returncode != 0
+    (moved_backup / "files" / fid).write_bytes(b"tampered")
     rejected = tmp_path / "rejected"
-    result = backup_cli("restore", backup, rejected)
+    result = backup_cli("restore", moved_backup, rejected)
     assert result.returncode != 0 and "mismatch" in result.stderr
     assert not rejected.exists()
 

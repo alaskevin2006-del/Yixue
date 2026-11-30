@@ -1,0 +1,15 @@
+{
+  "old_source_absent_before_and_after_http": true,
+  "old_backup_absent_before_and_after_http": true,
+  "restored_app_root": "restored",
+  "old_title_retained": true,
+  "hidden_public_status": 404,
+  "hidden_admin_visibility": "hidden",
+  "after_backup_resource_status": 404,
+  "audit_count_at_backup_and_restore": 7,
+  "preview_status": 200,
+  "download_status": 200,
+  "download_bytes": 431,
+  "download_sha256": "8cfddae2ffd8d38dbfcede1423d130f3e549bf5fb415183b46f2e0023fe2f2c4",
+  "manifest_sha256": "8cfddae2ffd8d38dbfcede1423d130f3e549bf5fb415183b46f2e0023fe2f2c4"
+}

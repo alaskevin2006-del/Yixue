@@ -1,0 +1,34 @@
+[
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/v1/test_operations.py::test_app_backup_restore_snapshot_over_http",
+      "tests/v1/test_scanner_operations.py::test_real_clamav_zip_limits_reject_app_publication",
+      "-q"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    "exit_code": 0,
+    "seconds": 7.366
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    "exit_code": 0,
+    "seconds": 117.129
+  }
+]

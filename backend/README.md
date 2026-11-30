@@ -134,4 +134,4 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 
 ## 本地运维增量（2026-12-01）
 
-当前全量78项通过，新增同源HTTPS、停写锁、SQLite+附件清单备份/新目录恢复、真实ClamAV包装器与App上传验收。使用命令、配置、工具来源及限制见 [ops说明](../ops/README.md) 和 [验收报告](../docs/v1-operations-acceptance.md)。运行中的App会拒绝离线备份；停掉所有写入者后还需显式 `--writes-stopped`。不要删除锁或恢复中断标记来绕过保护。
+当前全量80项通过，新增同源HTTPS、停写锁、SQLite+附件清单备份/新目录恢复、真实ClamAV包装器与App上传验收。使用命令、配置、工具来源及限制见 [ops说明](../ops/README.md) 和 [验收报告](../docs/v1-operations-acceptance.md)。运行中的App会拒绝离线备份；停掉所有写入者后还需显式 `--writes-stopped`。不要删除锁或恢复中断标记来绕过保护。

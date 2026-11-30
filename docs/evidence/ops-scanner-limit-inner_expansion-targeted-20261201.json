@@ -1,0 +1,21 @@
+{
+  "case": "inner_expansion",
+  "zip_bytes": 4952,
+  "member_bytes": 8319,
+  "normal_limit_app_status": "ready",
+  "normal_limit_publish_status": 201,
+  "limited_app_status": "failed",
+  "limited_publish_status": 409,
+  "real_engine": {
+    "exit_code": 1,
+    "limits": [
+      "--max-filesize=1048576",
+      "--max-scansize=6000"
+    ],
+    "alert_exceeds_max": true,
+    "input_bytes": 4952,
+    "input_sha256": "b2b018884a13335ff16ed9e14d404fb86371c0c55c7258df634c154161d94568",
+    "stdout": "<input>: Heuristics.Limits.Exceeded.MaxScanSize FOUND\n...!(0)ZIP:benign.txt: Heuristics.Limits.Exceeded.MaxScanSize FOUND\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 1\nEngine version: 1.5.5\nScanned directories: 0\nScanned files: 1\nInfected files: 1\nData scanned: 4.84 KiB\nData read: 4.84 KiB (ratio 1.00:1)\nTime: 0.004 sec (0 m 0 s)\nStart Date: 2026:12:01 00:34:36\nEnd Date:   2026:12:01 00:34:36\n",
+    "stderr": ""
+  }
+}

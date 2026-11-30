@@ -1,12 +1,12 @@
 # V1 非压测运维验收（2026-12-01）
 
-基于 `a0cef247545673fa0b778bf8a87c21b4d981ef87`，在 `fyq-后端` 同一工作区完成。当前本地全量 **78 passed in 113.04s，无 skip，exit 0**；前端生成调用的真实 HTTP 测试 **3/3，exit 0**。本轮完成同源 HTTPS、真实 App 数据的停写备份/新目录恢复、真实 ClamAV 接线及异常拒绝。所有业务数据、邮件、签名、CA 均为隔离测试材料，没有外部部署、真实邮件、真实账号、push 或借用生产凭据。
+基于 `a0cef247545673fa0b778bf8a87c21b4d981ef87`，在 `fyq-后端` 同一工作区完成。当前本地全量 **80 passed in 116.83s，无 skip，exit 0**；前端生成调用的真实 HTTP 测试 **3/3，exit 0**。本轮完成同源 HTTPS、真实 App 数据的停写备份/新目录恢复、真实 ClamAV 接线及异常拒绝。所有业务数据、邮件、签名、CA 均为隔离测试材料，没有外部部署、真实邮件、真实账号、push 或借用生产凭据。
 
 运行入口见 [ops/README](../ops/README.md)。源 App 的查询、事务策略和日志模式没有调整；100用户突发搜索 P95≤300ms 仍为 **FAIL**，历史结论见 [只读实验撤回报告](v1-resource-readonly-experiment.md)。本轮只随全量测试运行原有轻量烟测，另存结果并恢复历史 `local-load.json`，没有继续压测调优。
 
 ## B3–B11 核对
 
-逐接口历史矩阵见 [后端验收](v1-backend-acceptance.md)，本轮以当前源码、冻结契约和78项新回归为准，不使用历史18/42/52/61项结果替代当前证据。
+逐接口历史矩阵见 [后端验收](v1-backend-acceptance.md)，本轮以当前源码、冻结契约和80项当前回归为准，不使用历史18/42/52/61项结果替代当前证据。
 
 | 项目 | 当前后端与证据 | 当前 UI / 外部边界 |
 |---|---|---|
@@ -54,14 +54,14 @@
 
 | 检查 | 命令 / 结果 |
 |---|---|
-| 全仓 Python 回归 | `PYTHONDONTWRITEBYTECODE=1 YIXUE_NODE=/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .venv/bin/python -m pytest -q`：78 passed，113.04s，exit0，无skip |
+| 全仓 Python 回归 | `PYTHONDONTWRITEBYTECODE=1 YIXUE_NODE=/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node .venv/bin/python -m pytest -q`：80 passed，116.83s，exit0，无skip |
 | 当前前端构建 | frontend cwd，bundled Node分别执行 `node_modules/typescript/bin/tsc --noEmit` 与 `node_modules/vite/bin/vite.js build`：exit0；Vite7.3.8，PDF相关chunk超过500kB提示仍存在 |
 | ESLint | frontend cwd，bundled Node `node_modules/eslint/bin/eslint.js .`：exit0 |
 | 冻结与生成 | `.venv/bin/python scripts/freeze-openapi.py --check`：40 paths相同；frontend `node scripts/generate-api.mjs --check`：字节可重复，均exit0 |
 | 客户端真实HTTP | frontend `node scripts/test-api.mjs`：3 passed，exit0。首次受沙箱回环监听限制报EPERM，获授权执行环境下重跑通过，保留两次结果 |
 | Python依赖 | `.venv/bin/python -m pip check`：exit0，无依赖冲突 |
 
-[最终全量日志](evidence/ops-final-full-tests-20261201.txt)、[最终命令与退出码](evidence/ops-review-final-checks-20261201.json)、[审查前77项日志](evidence/ops-full-tests-20261201.txt)、[客户端命令与退出码](evidence/ops-final-checks-20261201.json)、[静态检查](evidence/ops-static-checks-20261201.txt)、[客户端通过日志](evidence/ops-api-tests-20261201.txt)、[本轮最终旧烟测另存](evidence/ops-final-legacy-smoke-20261201.json)。
+[最终全量日志](evidence/ops-boundary-followup-full-20261201.txt)、[最终专项/全量命令与退出码](evidence/ops-boundary-followup-checks-20261201.json)、[ab9dd2d的78项日志](evidence/ops-final-full-tests-20261201.txt)、[审查前77项日志](evidence/ops-full-tests-20261201.txt)、[客户端命令与退出码](evidence/ops-final-checks-20261201.json)、[静态检查](evidence/ops-static-checks-20261201.txt)、[客户端通过日志](evidence/ops-api-tests-20261201.txt)、[本轮最终旧烟测另存](evidence/ops-boundary-followup-legacy-smoke-20261201.json)。
 
 提交的TXT证据只规范化行尾空白与多余末尾空行，保留错误、断言、结果和退出码。
 
@@ -75,7 +75,26 @@
 
 ## 提交前审查
 
-独立只读审查发现1个P2：进程强停后合法的 `inspect_*.tmp` 残留被文件名规则拒绝，导致无法备份。已先复现RED，再最小放行`.tmp`并验证清单哈希与恢复字节；专项11项、最终全量78项通过。复审无其他可执行发现。详见 [审查记录](evidence/ops-code-review-20261201.md)。原77项回归和失败证据均保留。
+独立只读审查发现1个P2：进程强停后合法的 `inspect_*.tmp` 残留被文件名规则拒绝，导致无法备份。已先复现RED，再最小放行`.tmp`并验证清单哈希与恢复字节；该轮专项11项、全量78项通过。复审无其他可执行发现。详见 [审查记录](evidence/ops-code-review-20261201.md)。原77项回归和失败证据均保留。
+
+## ab9dd2d 后的两个边界补验
+
+仅增强既有测试与运行证据，没有修改生产后端、扫描参数接口或开始新一轮压测。最终专项 **3 passed in 7.09s**，全量 **80 passed in 116.83s**，均exit0、无skip。
+
+恢复测试在恢复到新目录之后、App启动之前，将原源数据目录和备份目录分别移至其他临时名称，断言两个旧路径均不存在。恢复 App 仍经原会话完成资料查询、隐藏资料普通用户404/管理员hidden、审计计数与备份点相同、备份后资料404及旧标题检查；保留preview完整GET，并新增 `POST /files/:id/download` 授权与不带Range的完整GET。验证200、attachment响应、精确字节及SHA-256与备份清单一致，最后再次确认两个旧路径没有被重建。此证据排除了恢复应用继续依赖原路径读取附件的情况。
+
+限额测试使用运行时生成的无害ZIP，外层4952字节，唯一成员 `benign.txt` 为8319字节普通UTF-8文本，远低于App文件/展开规模限制且压缩比小于100。每个场景先用相同字节和正常真实扫描器获得ready并发布201，证明格式、结构、权限及正常扫描均可通过。随后只把测试环境的engine路径指向临时launcher，由它给**同一个真实ClamAV1.5.5**加低限额，转发包装器原参数、真实stdout/stderr和退出码：
+
+| 分支 | 仅测试限额 | 实际引擎证据 | App结果 |
+|---|---|---|---|
+| 外层文件大小 | max-filesize=1024字节 | ZIP本体4952>1024；`Heuristics.Limits.Exceeded.MaxFileSize FOUND`，实际exit2，扫描文件数0 | failed、file_id=null；发布409/UPLOAD_NOT_READY |
+| 内层展开累计扫描 | max-filesize=1048576、max-scansize=6000字节 | ZIP本体4952<6000，成员8319>6000；`ZIP:benign.txt: Heuristics.Limits.Exceeded.MaxScanSize FOUND`，没有MaxFileSize诊断，实际exit1 | failed、file_id=null；发布409/UPLOAD_NOT_READY |
+
+测试断言App确实调用一次真实引擎，输入字节数/SHA与上传ZIP一致，且 `--alert-exceeds-max=yes` 存在；同时检查两种诊断互不混淆。没有把其他结构校验拒绝或伪造退出码计为限额证据。这里的FOUND/感染计数来自限额启发式标记，不代表样本含恶意代码。没有提交ZIP附件或开放生产任意参数接口。
+
+运行证据：[恢复目录隔离及下载哈希](evidence/ops-restore-isolation-final-20261201.json)、[外层限额真实输出](evidence/ops-scanner-limit-outer_file_size-final-20261201.json)、[内层限额真实输出](evidence/ops-scanner-limit-inner_expansion-final-20261201.json)、[专项日志](evidence/ops-boundary-followup-targeted-final-20261201.txt)。引擎输出仅把临时输入路径替换为`<input>`，保留诊断、退出码、字节数、哈希与扫描统计。
+
+独立只读复审未发现可执行问题，确认目录隔离、完整下载、正常限额对照与真实引擎输出能够支撑这两项边界；完整生产病毒库覆盖、目标主机限额适配仍在原未验边界内。
 
 ## 剩余边界
 

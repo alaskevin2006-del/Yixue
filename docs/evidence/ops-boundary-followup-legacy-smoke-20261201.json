@@ -1,0 +1,8 @@
+{
+  "scope": "loopback synthetic single-resource metadata reads; not production capacity",
+  "requests": 100,
+  "concurrency": 100,
+  "success": 100,
+  "p95_seconds": 0.2897,
+  "max_seconds": 0.5639
+}

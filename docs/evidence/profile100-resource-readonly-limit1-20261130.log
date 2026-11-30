@@ -1,0 +1,4 @@
+Isolated setup ready: 100 independent sessions / 1000 resources / 10 synthetic PDFs
+{"phase": "mixed", "search": {"attempted": 1000, "valid_success": 1000, "http_codes": {"200": 1000}, "errors": {}, "bytes_received": 1019000, "actual_ops_per_second": 52.315, "p50_ms": 464.853, "p95_ms": 865.733, "p99_ms": 919.175}, "peak_inflight_http": 100, "downloads": 1000, "actual_seconds": 19.11501, "local_target_pass": false}
+{"phase": "control", "search": {"attempted": 1000, "valid_success": 1000, "http_codes": {"200": 1000}, "errors": {}, "bytes_received": 1019000, "actual_ops_per_second": 54.431, "p50_ms": 192.775, "p95_ms": 312.047, "p99_ms": 326.765}, "peak_inflight_http": 100, "downloads": 0, "actual_seconds": 18.372047, "local_target_pass": false}
+COMPLETE: local_target_pass=False; temporary state removed=True

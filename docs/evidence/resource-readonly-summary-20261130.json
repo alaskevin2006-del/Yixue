@@ -1,0 +1,1618 @@
+{
+  "baseline_commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+  "decision": "REJECT_BOTH_CANDIDATES_RESTORE_BASELINE",
+  "production_runtime_changed": false,
+  "wal_enabled": false,
+  "overall_performance_acceptance": false,
+  "runs": [
+    {
+      "date_utc": "2026-11-30T08:43:54.337855+00:00",
+      "scope": "Mac loopback only; NOT production/campus-delivery acceptance",
+      "status": "COMPLETE",
+      "commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+      "runner_sha256": "b68f5766af6dba8f0825c86e041ad4108f0bfe231d80a843d0a5748da496c78b",
+      "backend_source_sha256": {
+        "backend/core.py": "a1e5d9dff7e6fdddb41ddfecbf7aa2f6a11d110e92382b882f4518f45525cb69",
+        "backend/app.py": "815eefd250bd448357f5959b68fe38cc2d0f11aeb00c21e60c36df22ddbb45d9",
+        "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+        "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+        "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e"
+      },
+      "backend_diff_sha256": "8f5b6c38512163e48e5bcb7093bc8c3c62099f4c93ed245931a54483ddde0cb8",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "cpu_count": 15,
+        "python": "3.9.6"
+      },
+      "parameters": {
+        "users": 100,
+        "resources": 1000,
+        "files": 10,
+        "pdf_kib": 1024,
+        "cycles": 10,
+        "period": 2,
+        "seed": 20261130,
+        "arrival": "burst",
+        "order": "mixed,control"
+      },
+      "sessions": "100 or configured unique test users pre-issued into fresh temporary DB only; every session checked via auth/me; no auth limiter changes",
+      "load_model": "fixed schedules (configured staggered or burst), one sequential task per user; no retries/dropped slots; mixed adds fresh grant+complete GET after same search/detail; lateness and achieved rates reported",
+      "online_definition": "verified sessions, live user tasks and 5-second activity window are distinct from measured in-flight HTTP",
+      "production_verified": false,
+      "dataset": {
+        "resource_count": 1000,
+        "distinct_pdf_files": 10,
+        "pdf_sizes_bytes": [
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184
+        ],
+        "unique_source_bytes": 10491840,
+        "file_sharing": "round-robin references; repeated downloads exercise hot files, not a cold unique corpus"
+      },
+      "verified_distinct_sessions": 100,
+      "temporary_state_removed": true,
+      "total_wall_seconds": 44.555,
+      "local_target_pass": false,
+      "label": "readonly_first",
+      "exit_code": 2,
+      "receipt": "load100-resource-readonly-first-20261130.json.gz",
+      "phases": [
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 51.44,
+              "p50_ms": 570.74,
+              "p95_ms": 722.823,
+              "p99_ms": 728.726
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 51.44,
+              "p50_ms": 195.106,
+              "p95_ms": 850.462,
+              "p99_ms": 1061.936
+            },
+            "authorize": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 242000,
+              "actual_ops_per_second": 51.44,
+              "p50_ms": 45.26,
+              "p95_ms": 100.102,
+              "p99_ms": 192.343
+            },
+            "download": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1049184000,
+              "actual_ops_per_second": 51.44,
+              "p50_ms": 158.283,
+              "p95_ms": 190.428,
+              "p99_ms": 203.51
+            }
+          },
+          "requests": 4000,
+          "actual_http_ops_per_second": 205.758,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 172.12,
+            "p95_ms": 717.363,
+            "p99_ms": 875.841
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "mixed",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.440289,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 29.101,
+            "p95_ms": 43.775,
+            "p99_ms": 53.279
+          },
+          "sampled_full_downloads": 100,
+          "expected_sampled_downloads": 100,
+          "independent_sample_hashes_match": true,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        },
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 52.591,
+              "p50_ms": 572.476,
+              "p95_ms": 723.43,
+              "p99_ms": 734.653
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 52.591,
+              "p50_ms": 196.672,
+              "p95_ms": 618.34,
+              "p99_ms": 793.305
+            },
+            "authorize": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "download": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            }
+          },
+          "requests": 2000,
+          "actual_http_ops_per_second": 105.181,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 366.878,
+            "p95_ms": 719.152,
+            "p99_ms": 735.671
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "control",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.014777,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 26.394,
+            "p95_ms": 41.766,
+            "p99_ms": 47.614
+          },
+          "sampled_full_downloads": 0,
+          "expected_sampled_downloads": 0,
+          "independent_sample_hashes_match": null,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        }
+      ]
+    },
+    {
+      "date_utc": "2026-11-30T08:44:39.151059+00:00",
+      "scope": "Mac loopback only; NOT production/campus-delivery acceptance",
+      "status": "COMPLETE",
+      "commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+      "runner_sha256": "b68f5766af6dba8f0825c86e041ad4108f0bfe231d80a843d0a5748da496c78b",
+      "backend_source_sha256": {
+        "backend/core.py": "a1e5d9dff7e6fdddb41ddfecbf7aa2f6a11d110e92382b882f4518f45525cb69",
+        "backend/app.py": "815eefd250bd448357f5959b68fe38cc2d0f11aeb00c21e60c36df22ddbb45d9",
+        "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+        "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+        "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e"
+      },
+      "backend_diff_sha256": "8f5b6c38512163e48e5bcb7093bc8c3c62099f4c93ed245931a54483ddde0cb8",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "cpu_count": 15,
+        "python": "3.9.6"
+      },
+      "parameters": {
+        "users": 100,
+        "resources": 1000,
+        "files": 10,
+        "pdf_kib": 1024,
+        "cycles": 10,
+        "period": 2,
+        "seed": 20261130,
+        "arrival": "burst",
+        "order": "mixed,control"
+      },
+      "sessions": "100 or configured unique test users pre-issued into fresh temporary DB only; every session checked via auth/me; no auth limiter changes",
+      "load_model": "fixed schedules (configured staggered or burst), one sequential task per user; no retries/dropped slots; mixed adds fresh grant+complete GET after same search/detail; lateness and achieved rates reported",
+      "online_definition": "verified sessions, live user tasks and 5-second activity window are distinct from measured in-flight HTTP",
+      "production_verified": false,
+      "dataset": {
+        "resource_count": 1000,
+        "distinct_pdf_files": 10,
+        "pdf_sizes_bytes": [
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184
+        ],
+        "unique_source_bytes": 10491840,
+        "file_sharing": "round-robin references; repeated downloads exercise hot files, not a cold unique corpus"
+      },
+      "verified_distinct_sessions": 100,
+      "temporary_state_removed": true,
+      "total_wall_seconds": 44.436,
+      "local_target_pass": false,
+      "label": "readonly_repeat",
+      "exit_code": 2,
+      "receipt": "load100-resource-readonly-repeat-20261130.json.gz",
+      "phases": [
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 51.76,
+              "p50_ms": 575.26,
+              "p95_ms": 726.793,
+              "p99_ms": 733.202
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 51.76,
+              "p50_ms": 198.123,
+              "p95_ms": 799.421,
+              "p99_ms": 989.283
+            },
+            "authorize": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 242000,
+              "actual_ops_per_second": 51.76,
+              "p50_ms": 45.146,
+              "p95_ms": 102.203,
+              "p99_ms": 190.688
+            },
+            "download": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1049184000,
+              "actual_ops_per_second": 51.76,
+              "p50_ms": 158.093,
+              "p95_ms": 189.747,
+              "p99_ms": 203.184
+            }
+          },
+          "requests": 4000,
+          "actual_http_ops_per_second": 207.039,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 171.608,
+            "p95_ms": 720.616,
+            "p99_ms": 866.445
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "mixed",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.319998,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 25.454,
+            "p95_ms": 43.034,
+            "p99_ms": 57.61
+          },
+          "sampled_full_downloads": 100,
+          "expected_sampled_downloads": 100,
+          "independent_sample_hashes_match": true,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        },
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 52.572,
+              "p50_ms": 571.128,
+              "p95_ms": 721.641,
+              "p99_ms": 728.146
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 52.572,
+              "p50_ms": 187.466,
+              "p95_ms": 626.679,
+              "p99_ms": 797.975
+            },
+            "authorize": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "download": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            }
+          },
+          "requests": 2000,
+          "actual_http_ops_per_second": 105.145,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 370.102,
+            "p95_ms": 719.176,
+            "p99_ms": 733.541
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "control",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.021428,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 25.968,
+            "p95_ms": 41.093,
+            "p99_ms": 44.922
+          },
+          "sampled_full_downloads": 0,
+          "expected_sampled_downloads": 0,
+          "independent_sample_hashes_match": null,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        }
+      ]
+    },
+    {
+      "date_utc": "2026-11-30T08:46:59.826919+00:00",
+      "scope": "Mac loopback only; NOT production/campus-delivery acceptance",
+      "status": "COMPLETE",
+      "commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+      "runner_sha256": "b68f5766af6dba8f0825c86e041ad4108f0bfe231d80a843d0a5748da496c78b",
+      "backend_source_sha256": {
+        "backend/core.py": "a1e5d9dff7e6fdddb41ddfecbf7aa2f6a11d110e92382b882f4518f45525cb69",
+        "backend/app.py": "df87de2545eac50aa0124b5ace0a2b726663620f2a9e6e14391a269a7d80c160",
+        "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+        "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+        "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e"
+      },
+      "backend_diff_sha256": "9190e15b3653125fd4fe2dce36dd60b6690fed1d0e08b23e6b8a9b13f5aa8294",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "cpu_count": 15,
+        "python": "3.9.6"
+      },
+      "parameters": {
+        "users": 100,
+        "resources": 1000,
+        "files": 10,
+        "pdf_kib": 1024,
+        "cycles": 10,
+        "period": 2,
+        "seed": 20261130,
+        "arrival": "burst",
+        "order": "mixed,control"
+      },
+      "sessions": "100 or configured unique test users pre-issued into fresh temporary DB only; every session checked via auth/me; no auth limiter changes",
+      "load_model": "fixed schedules (configured staggered or burst), one sequential task per user; no retries/dropped slots; mixed adds fresh grant+complete GET after same search/detail; lateness and achieved rates reported",
+      "online_definition": "verified sessions, live user tasks and 5-second activity window are distinct from measured in-flight HTTP",
+      "production_verified": false,
+      "dataset": {
+        "resource_count": 1000,
+        "distinct_pdf_files": 10,
+        "pdf_sizes_bytes": [
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184
+        ],
+        "unique_source_bytes": 10491840,
+        "file_sharing": "round-robin references; repeated downloads exercise hot files, not a cold unique corpus"
+      },
+      "verified_distinct_sessions": 100,
+      "temporary_state_removed": true,
+      "total_wall_seconds": 43.381,
+      "local_target_pass": false,
+      "label": "limit1_first",
+      "exit_code": 2,
+      "receipt": "load100-resource-readonly-limit1-first-20261130.json.gz",
+      "phases": [
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 52.514,
+              "p50_ms": 443.572,
+              "p95_ms": 824.806,
+              "p99_ms": 888.103
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 52.514,
+              "p50_ms": 10.223,
+              "p95_ms": 160.075,
+              "p99_ms": 563.873
+            },
+            "authorize": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 242000,
+              "actual_ops_per_second": 52.514,
+              "p50_ms": 6.804,
+              "p95_ms": 198.649,
+              "p99_ms": 661.341
+            },
+            "download": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1049184000,
+              "actual_ops_per_second": 52.514,
+              "p50_ms": 8.056,
+              "p95_ms": 104.68,
+              "p99_ms": 357.95
+            }
+          },
+          "requests": 4000,
+          "actual_http_ops_per_second": 210.056,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 14.663,
+            "p95_ms": 702.082,
+            "p99_ms": 841.802
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "mixed",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.042583,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 25.393,
+            "p95_ms": 40.16,
+            "p99_ms": 42.345
+          },
+          "sampled_full_downloads": 100,
+          "expected_sampled_downloads": 100,
+          "independent_sample_hashes_match": true,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        },
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 54.519,
+              "p50_ms": 180.571,
+              "p95_ms": 296.692,
+              "p99_ms": 310.621
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 54.519,
+              "p50_ms": 3.182,
+              "p95_ms": 3.595,
+              "p99_ms": 3.924
+            },
+            "authorize": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "download": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            }
+          },
+          "requests": 2000,
+          "actual_http_ops_per_second": 109.038,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 9.494,
+            "p95_ms": 283.719,
+            "p99_ms": 305.184
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": true,
+          "name": "control",
+          "scheduled_seconds": 20,
+          "actual_seconds": 18.342178,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 26.492,
+            "p95_ms": 42.122,
+            "p99_ms": 45.049
+          },
+          "sampled_full_downloads": 0,
+          "expected_sampled_downloads": 0,
+          "independent_sample_hashes_match": null,
+          "local_target_pass": true,
+          "sessions_still_valid_after_phase": 100
+        }
+      ]
+    },
+    {
+      "date_utc": "2026-11-30T08:47:43.433870+00:00",
+      "scope": "Mac loopback only; NOT production/campus-delivery acceptance",
+      "status": "COMPLETE",
+      "commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+      "runner_sha256": "b68f5766af6dba8f0825c86e041ad4108f0bfe231d80a843d0a5748da496c78b",
+      "backend_source_sha256": {
+        "backend/core.py": "a1e5d9dff7e6fdddb41ddfecbf7aa2f6a11d110e92382b882f4518f45525cb69",
+        "backend/app.py": "df87de2545eac50aa0124b5ace0a2b726663620f2a9e6e14391a269a7d80c160",
+        "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+        "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+        "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e"
+      },
+      "backend_diff_sha256": "9190e15b3653125fd4fe2dce36dd60b6690fed1d0e08b23e6b8a9b13f5aa8294",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "cpu_count": 15,
+        "python": "3.9.6"
+      },
+      "parameters": {
+        "users": 100,
+        "resources": 1000,
+        "files": 10,
+        "pdf_kib": 1024,
+        "cycles": 10,
+        "period": 2,
+        "seed": 20261130,
+        "arrival": "burst",
+        "order": "mixed,control"
+      },
+      "sessions": "100 or configured unique test users pre-issued into fresh temporary DB only; every session checked via auth/me; no auth limiter changes",
+      "load_model": "fixed schedules (configured staggered or burst), one sequential task per user; no retries/dropped slots; mixed adds fresh grant+complete GET after same search/detail; lateness and achieved rates reported",
+      "online_definition": "verified sessions, live user tasks and 5-second activity window are distinct from measured in-flight HTTP",
+      "production_verified": false,
+      "dataset": {
+        "resource_count": 1000,
+        "distinct_pdf_files": 10,
+        "pdf_sizes_bytes": [
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184
+        ],
+        "unique_source_bytes": 10491840,
+        "file_sharing": "round-robin references; repeated downloads exercise hot files, not a cold unique corpus"
+      },
+      "verified_distinct_sessions": 100,
+      "temporary_state_removed": true,
+      "total_wall_seconds": 43.264,
+      "local_target_pass": false,
+      "label": "limit1_repeat",
+      "exit_code": 2,
+      "receipt": "load100-resource-readonly-limit1-repeat-20261130.json.gz",
+      "phases": [
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 52.371,
+              "p50_ms": 455.101,
+              "p95_ms": 842.878,
+              "p99_ms": 897.636
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 52.371,
+              "p50_ms": 10.654,
+              "p95_ms": 151.53,
+              "p99_ms": 467.683
+            },
+            "authorize": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 242000,
+              "actual_ops_per_second": 52.371,
+              "p50_ms": 6.666,
+              "p95_ms": 153.673,
+              "p99_ms": 363.816
+            },
+            "download": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1049184000,
+              "actual_ops_per_second": 52.371,
+              "p50_ms": 7.717,
+              "p95_ms": 101.012,
+              "p99_ms": 276.728
+            }
+          },
+          "requests": 4000,
+          "actual_http_ops_per_second": 209.483,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 14.027,
+            "p95_ms": 705.369,
+            "p99_ms": 854.548
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "mixed",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.094622,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 26.968,
+            "p95_ms": 41.35,
+            "p99_ms": 43.693
+          },
+          "sampled_full_downloads": 100,
+          "expected_sampled_downloads": 100,
+          "independent_sample_hashes_match": true,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        },
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 54.486,
+              "p50_ms": 183.818,
+              "p95_ms": 298.208,
+              "p99_ms": 309.565
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 54.486,
+              "p50_ms": 3.003,
+              "p95_ms": 3.645,
+              "p99_ms": 3.942
+            },
+            "authorize": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "download": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            }
+          },
+          "requests": 2000,
+          "actual_http_ops_per_second": 108.972,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 9.56,
+            "p95_ms": 285.839,
+            "p99_ms": 305.885
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": true,
+          "name": "control",
+          "scheduled_seconds": 20,
+          "actual_seconds": 18.353255,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 28.543,
+            "p95_ms": 42.657,
+            "p99_ms": 44.737
+          },
+          "sampled_full_downloads": 0,
+          "expected_sampled_downloads": 0,
+          "independent_sample_hashes_match": null,
+          "local_target_pass": true,
+          "sessions_still_valid_after_phase": 100
+        }
+      ]
+    },
+    {
+      "date_utc": "2026-11-30T08:49:31.624107+00:00",
+      "scope": "Mac loopback only; NOT production/campus-delivery acceptance",
+      "status": "COMPLETE",
+      "commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+      "runner_sha256": "b68f5766af6dba8f0825c86e041ad4108f0bfe231d80a843d0a5748da496c78b",
+      "backend_source_sha256": {
+        "backend/core.py": "a1e5d9dff7e6fdddb41ddfecbf7aa2f6a11d110e92382b882f4518f45525cb69",
+        "backend/app.py": "df87de2545eac50aa0124b5ace0a2b726663620f2a9e6e14391a269a7d80c160",
+        "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+        "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+        "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e"
+      },
+      "backend_diff_sha256": "9190e15b3653125fd4fe2dce36dd60b6690fed1d0e08b23e6b8a9b13f5aa8294",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "cpu_count": 15,
+        "python": "3.9.6"
+      },
+      "parameters": {
+        "users": 100,
+        "resources": 1000,
+        "files": 10,
+        "pdf_kib": 1024,
+        "cycles": 10,
+        "period": 2,
+        "seed": 20261130,
+        "arrival": "burst",
+        "order": "mixed,control"
+      },
+      "sessions": "100 or configured unique test users pre-issued into fresh temporary DB only; every session checked via auth/me; no auth limiter changes",
+      "load_model": "fixed schedules (configured staggered or burst), one sequential task per user; no retries/dropped slots; mixed adds fresh grant+complete GET after same search/detail; lateness and achieved rates reported",
+      "online_definition": "verified sessions, live user tasks and 5-second activity window are distinct from measured in-flight HTTP",
+      "production_verified": false,
+      "dataset": {
+        "resource_count": 1000,
+        "distinct_pdf_files": 10,
+        "pdf_sizes_bytes": [
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184
+        ],
+        "unique_source_bytes": 10491840,
+        "file_sharing": "round-robin references; repeated downloads exercise hot files, not a cold unique corpus"
+      },
+      "verified_distinct_sessions": 100,
+      "temporary_state_removed": true,
+      "total_wall_seconds": 43.59,
+      "local_target_pass": false,
+      "label": "limit1_instrumented",
+      "exit_code": 2,
+      "receipt": "profile100-resource-readonly-limit1-20261130.json.gz",
+      "phases": [
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 52.315,
+              "p50_ms": 464.853,
+              "p95_ms": 865.733,
+              "p99_ms": 919.175
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 52.315,
+              "p50_ms": 10.44,
+              "p95_ms": 199.063,
+              "p99_ms": 579.41
+            },
+            "authorize": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 242000,
+              "actual_ops_per_second": 52.315,
+              "p50_ms": 6.987,
+              "p95_ms": 138.47,
+              "p99_ms": 463.573
+            },
+            "download": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1049184000,
+              "actual_ops_per_second": 52.315,
+              "p50_ms": 7.999,
+              "p95_ms": 106.194,
+              "p99_ms": 484.136
+            }
+          },
+          "requests": 4000,
+          "actual_http_ops_per_second": 209.26,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 14.632,
+            "p95_ms": 735.905,
+            "p99_ms": 880.485
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "mixed",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.11501,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 27.194,
+            "p95_ms": 42.721,
+            "p99_ms": 58.498
+          },
+          "sampled_full_downloads": 100,
+          "expected_sampled_downloads": 100,
+          "independent_sample_hashes_match": true,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        },
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 54.431,
+              "p50_ms": 192.775,
+              "p95_ms": 312.047,
+              "p99_ms": 326.765
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 54.431,
+              "p50_ms": 3.507,
+              "p95_ms": 3.933,
+              "p99_ms": 7.886
+            },
+            "authorize": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "download": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            }
+          },
+          "requests": 2000,
+          "actual_http_ops_per_second": 108.861,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 9.692,
+            "p95_ms": 298.801,
+            "p99_ms": 320.25
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "control",
+          "scheduled_seconds": 20,
+          "actual_seconds": 18.372047,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 27.093,
+            "p95_ms": 43.31,
+            "p99_ms": 52.827
+          },
+          "sampled_full_downloads": 0,
+          "expected_sampled_downloads": 0,
+          "independent_sample_hashes_match": null,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        }
+      ]
+    },
+    {
+      "date_utc": "2026-11-30T08:51:45.907558+00:00",
+      "scope": "Mac loopback only; NOT production/campus-delivery acceptance",
+      "status": "COMPLETE",
+      "commit": "d82c6c12d27b010b0f7321263ad00df4076638da",
+      "runner_sha256": "b68f5766af6dba8f0825c86e041ad4108f0bfe231d80a843d0a5748da496c78b",
+      "backend_source_sha256": {
+        "backend/core.py": "cb2f99b798a8f2b855928435a91d779aff2869e5d706a803a8255df36b980a46",
+        "backend/app.py": "ee7eb8555374501c2b896e81ddfd091e971508de9245d0b165ce248c6f7df5ec",
+        "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+        "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+        "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e"
+      },
+      "backend_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "cpu_count": 15,
+        "python": "3.9.6"
+      },
+      "parameters": {
+        "users": 100,
+        "resources": 1000,
+        "files": 10,
+        "pdf_kib": 1024,
+        "cycles": 10,
+        "period": 2,
+        "seed": 20261130,
+        "arrival": "burst",
+        "order": "mixed,control"
+      },
+      "sessions": "100 or configured unique test users pre-issued into fresh temporary DB only; every session checked via auth/me; no auth limiter changes",
+      "load_model": "fixed schedules (configured staggered or burst), one sequential task per user; no retries/dropped slots; mixed adds fresh grant+complete GET after same search/detail; lateness and achieved rates reported",
+      "online_definition": "verified sessions, live user tasks and 5-second activity window are distinct from measured in-flight HTTP",
+      "production_verified": false,
+      "dataset": {
+        "resource_count": 1000,
+        "distinct_pdf_files": 10,
+        "pdf_sizes_bytes": [
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184,
+          1049184
+        ],
+        "unique_source_bytes": 10491840,
+        "file_sharing": "round-robin references; repeated downloads exercise hot files, not a cold unique corpus"
+      },
+      "verified_distinct_sessions": 100,
+      "temporary_state_removed": true,
+      "total_wall_seconds": 44.868,
+      "local_target_pass": false,
+      "label": "restored_baseline",
+      "exit_code": 2,
+      "receipt": "load100-resource-readonly-restored-20261130.json.gz",
+      "phases": [
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 51.552,
+              "p50_ms": 158.61,
+              "p95_ms": 1149.805,
+              "p99_ms": 1585.906
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 51.552,
+              "p50_ms": 74.136,
+              "p95_ms": 150.599,
+              "p99_ms": 431.644
+            },
+            "authorize": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 242000,
+              "actual_ops_per_second": 51.552,
+              "p50_ms": 50.523,
+              "p95_ms": 88.815,
+              "p99_ms": 246.703
+            },
+            "download": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1049184000,
+              "actual_ops_per_second": 51.552,
+              "p50_ms": 153.017,
+              "p95_ms": 197.801,
+              "p99_ms": 207.575
+            }
+          },
+          "requests": 4000,
+          "actual_http_ops_per_second": 206.208,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 85.713,
+            "p95_ms": 524.366,
+            "p99_ms": 1261.301
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "mixed",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.397915,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 25.771,
+            "p95_ms": 40.211,
+            "p99_ms": 42.354
+          },
+          "sampled_full_downloads": 100,
+          "expected_sampled_downloads": 100,
+          "independent_sample_hashes_match": true,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        },
+        {
+          "operations": {
+            "search": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 1019000,
+              "actual_ops_per_second": 51.217,
+              "p50_ms": 159.063,
+              "p95_ms": 862.896,
+              "p99_ms": 1291.791
+            },
+            "detail": {
+              "attempted": 1000,
+              "valid_success": 1000,
+              "http_codes": {
+                "200": 1000
+              },
+              "errors": {},
+              "bytes_received": 973000,
+              "actual_ops_per_second": 51.217,
+              "p50_ms": 56.47,
+              "p95_ms": 143.786,
+              "p99_ms": 202.845
+            },
+            "authorize": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            },
+            "download": {
+              "attempted": 0,
+              "valid_success": 0,
+              "http_codes": {},
+              "errors": {},
+              "bytes_received": 0,
+              "actual_ops_per_second": 0.0,
+              "p50_ms": null,
+              "p95_ms": null,
+              "p99_ms": null
+            }
+          },
+          "requests": 2000,
+          "actual_http_ops_per_second": 102.434,
+          "errors": 0,
+          "all_http_latency": {
+            "p50_ms": 104.723,
+            "p95_ms": 533.281,
+            "p99_ms": 1171.568
+          },
+          "complete_valid_workload": true,
+          "search_p95_le_300ms": false,
+          "name": "control",
+          "scheduled_seconds": 20,
+          "actual_seconds": 19.524848,
+          "scheduled_users": 100,
+          "distinct_users_with_http": 100,
+          "completed_user_tasks": 100,
+          "peak_live_user_tasks": 100,
+          "peak_inflight_http": 100,
+          "max_users_active_in_5s_window": 100,
+          "scheduled_search_ops_per_second": 50.0,
+          "schedule_lateness": {
+            "p50_ms": 26.291,
+            "p95_ms": 42.19,
+            "p99_ms": 53.184
+          },
+          "sampled_full_downloads": 0,
+          "expected_sampled_downloads": 0,
+          "independent_sample_hashes_match": null,
+          "local_target_pass": false,
+          "sessions_still_valid_after_phase": 100
+        }
+      ]
+    }
+  ],
+  "archives": [
+    {
+      "name": "load100-resource-readonly-first-20261130.json.gz",
+      "raw_sha256": "ae5f8f961007a2818452aae8d86a7ad1a7f6e77bc8e6a7ce56fa20901dfc3027",
+      "gzip_sha256": "46d1b218b927eea52aabd0b6ba25780b13291d1e753e9b6b88639b9edff2807f"
+    },
+    {
+      "name": "load100-resource-readonly-repeat-20261130.json.gz",
+      "raw_sha256": "3275a2e8a6f029c005c7fcdc2d51ae11e7865e300f70cdb1dfe77a0d4afee049",
+      "gzip_sha256": "1d4091d3a3662d572d644ec2057d1e7e78c5452e26a43367635eeb804bc7de9e"
+    },
+    {
+      "name": "load100-resource-readonly-limit1-first-20261130.json.gz",
+      "raw_sha256": "6b46a6cccacef8488b5f1a2f8683ab25b818edd42e2b375b627221f4af8709b1",
+      "gzip_sha256": "af9579cd51a37835619a0d5454cec34f51f4b36af61093abbfcb793ae945192e"
+    },
+    {
+      "name": "load100-resource-readonly-limit1-repeat-20261130.json.gz",
+      "raw_sha256": "eca49a8e250d10576db181c65a23fe7a6a9c5bb66edddada7ab0ff6aad61d804",
+      "gzip_sha256": "c2b784ec7b3feb4f38846ab6efa8b346e57fca399605afc54c7b4f5061f8c9ac"
+    },
+    {
+      "name": "profile100-resource-readonly-limit1-20261130.json.gz",
+      "raw_sha256": "54521df04b641670138518d3f71bffb742de67e04ec1717c47344e613b654c6e",
+      "gzip_sha256": "0c975fbd8cec00e479e0532204ea5decc1c393a22926701856b68fe5f300529e"
+    },
+    {
+      "name": "load100-resource-readonly-restored-20261130.json.gz",
+      "raw_sha256": "c3263d947e04ee142b9a6eceea63f62c3e1c598d4dcea64919b808b3c88fac47",
+      "gzip_sha256": "70ee18c3bd515f26882d18f402e333d2ebff00e21a24d63a8b9a83e09330824a"
+    },
+    {
+      "name": "profile100-resource-readonly-limit1-20261130.server.jsonl.gz",
+      "raw_sha256": "f0f556b24c2737ee76de183062d722cbb62482b927e862cf13262abf86f66123",
+      "gzip_sha256": "c1b079e6b5743bc19c5798a2867bbde9007fb265628864cc249c4bdf682700ac"
+    },
+    {
+      "name": "resource-readonly-unlimited.patch.gz",
+      "raw_sha256": "8f5b6c38512163e48e5bcb7093bc8c3c62099f4c93ed245931a54483ddde0cb8",
+      "gzip_sha256": "de223da5b7b1d78355652a09008e696e0beb560d60a8eca2764d6ba24a57733c"
+    },
+    {
+      "name": "resource-readonly-limit1-rejected.patch.gz",
+      "raw_sha256": "8a5625afcc6a3eaf0f73b67250e491bd7526242bea52fb44b5f3528d407f4e32",
+      "gzip_sha256": "e5f328ee2b7859618641cf35cab410a4ee9a87b37dc51d2b50f292dd756e4110"
+    },
+    {
+      "name": "resource-readonly-checks.py.gz",
+      "raw_sha256": "bcca4e09fe17c3ce7286fa525418abc1096b9f3617759305af17732bc40a6b4b",
+      "gzip_sha256": "bb77dab02f0d0b487498d3cdbff955b6e415d071591f881f8dbb61d4d043acd6"
+    }
+  ],
+  "server_search_metrics": {
+    "mixed": {
+      "resource_queue_ms": {
+        "p50": 424.003792,
+        "p95": 838.353125,
+        "p99": 893.489458
+      },
+      "thread_queue_ms": {
+        "p50": 0.139084,
+        "p95": 0.221084,
+        "p99": 0.436042
+      },
+      "principal_ms": {
+        "p50": 3.761084,
+        "p95": 12.116917,
+        "p99": 22.160083
+      },
+      "db_held_ms": {
+        "p50": 7.27875,
+        "p95": 16.705334,
+        "p99": 25.658541
+      },
+      "candidates_ms": {
+        "p50": 3.232042,
+        "p95": 6.078209,
+        "p99": 7.135541
+      },
+      "dispatch_cpu_ms": {
+        "p50": 2.52275,
+        "p95": 3.252583,
+        "p99": 3.463125
+      },
+      "asgi_ms": {
+        "p50": 433.630167,
+        "p95": 848.227875,
+        "p99": 901.601375
+      }
+    },
+    "control": {
+      "resource_queue_ms": {
+        "p50": 160.131375,
+        "p95": 288.7655,
+        "p99": 305.462875
+      },
+      "thread_queue_ms": {
+        "p50": 0.154792,
+        "p95": 0.235875,
+        "p99": 0.355291
+      },
+      "principal_ms": {
+        "p50": 0.090708,
+        "p95": 0.183084,
+        "p99": 4.647916
+      },
+      "db_held_ms": {
+        "p50": 2.443334,
+        "p95": 2.853375,
+        "p99": 6.577958
+      },
+      "candidates_ms": {
+        "p50": 2.302666,
+        "p95": 2.501542,
+        "p99": 2.682542
+      },
+      "dispatch_cpu_ms": {
+        "p50": 2.063458,
+        "p95": 2.334375,
+        "p99": 2.717041
+      },
+      "asgi_ms": {
+        "p50": 166.465625,
+        "p95": 294.032083,
+        "p99": 310.109708
+      }
+    }
+  },
+  "resource-readonly-pair-exits-20261130.json": [
+    {
+      "label": "first",
+      "exit_code": 2,
+      "external_deadline_seconds": 180,
+      "deadline_reached": false,
+      "wall_seconds": 44.804,
+      "command": [
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python",
+        "scripts/load_v1.py",
+        "--arrival",
+        "burst",
+        "--order",
+        "mixed,control",
+        "--output",
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/docs/evidence/load100-resource-readonly-first-20261130.json"
+      ],
+      "receipt_exists": true
+    },
+    {
+      "label": "repeat",
+      "exit_code": 2,
+      "external_deadline_seconds": 180,
+      "deadline_reached": false,
+      "wall_seconds": 44.703,
+      "command": [
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python",
+        "scripts/load_v1.py",
+        "--arrival",
+        "burst",
+        "--order",
+        "mixed,control",
+        "--output",
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/docs/evidence/load100-resource-readonly-repeat-20261130.json"
+      ],
+      "receipt_exists": true
+    }
+  ],
+  "resource-readonly-limit1-exits-20261130.json": [
+    {
+      "label": "first",
+      "exit_code": 2,
+      "deadline_reached": false,
+      "external_deadline_seconds": 120,
+      "wall_seconds": 43.6,
+      "command": [
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python",
+        "scripts/load_v1.py",
+        "--arrival",
+        "burst",
+        "--order",
+        "mixed,control",
+        "--output",
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/docs/evidence/load100-resource-readonly-limit1-first-20261130.json"
+      ]
+    },
+    {
+      "label": "repeat",
+      "exit_code": 2,
+      "deadline_reached": false,
+      "external_deadline_seconds": 120,
+      "wall_seconds": 43.53,
+      "command": [
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python",
+        "scripts/load_v1.py",
+        "--arrival",
+        "burst",
+        "--order",
+        "mixed,control",
+        "--output",
+        "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/docs/evidence/load100-resource-readonly-limit1-repeat-20261130.json"
+      ]
+    }
+  ],
+  "restored_backend_sha256": {
+    "backend/mail.py": "28d05bcef13a2ba9ab41e4eac4ee04a3b3b58620d3ab20b021cfb849fe18343b",
+    "backend/auth.py": "66d332f311ce819068f823031021de7b4f08d53357e6d43133484dccb40f3f0e",
+    "backend/files.py": "7c9d059a02390e8df2361cfe4960dc171a5a927436cca8ce7977c36e24dbf5ce",
+    "backend/domain.py": "5fc5a8f65bec6a6822c66713423d52d7f2501c2bccde47800191900c82a947c7",
+    "backend/maintenance.py": "8247c34bb0fcb234361d9b3b6e2a3645cd2a70a385452faa5038eaa8ac4c2f4d",
+    "backend/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/core.py": "cb2f99b798a8f2b855928435a91d779aff2869e5d706a803a8255df36b980a46",
+    "backend/dev_smtp.py": "816f5f105527d081eafe630549e75ead90b341c60fca346c9c8b2fd0caa3fbb4",
+    "backend/app.py": "ee7eb8555374501c2b896e81ddfd091e971508de9245d0b165ce248c6f7df5ec",
+    "backend/dev_seed.py": "b4b0d7b5b483aa09001b4546f1111c778858d9018b57055ff7599adaaafcc15c",
+    "backend/dev_inbox.py": "4aaedf4fd35b6f88e1f17e90b4b3ce3542ed8d9ca5c76d4539f5e5fd1aa1d5d7",
+    "backend/identity.py": "d027258755a1bdc3c4796ae07d2d6c423602df00526589395e95b2462ba332eb",
+    "backend/schema.py": "f36cb0a851cc37d77fe9499f6a20b1d745c122305c18175162c7717f79f43d16"
+  },
+  "restored_full_tests": {
+    "passed": 61,
+    "seconds": 72.19,
+    "exit_code": 0,
+    "log": "resource-readonly-restored-tests-20261130.log"
+  }
+}

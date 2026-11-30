@@ -1,0 +1,49 @@
+run,phase,operation,attempted,valid_success,http_codes,errors,p50_ms,p95_ms,p99_ms,bytes_received,actual_ops_per_second
+readonly_first,mixed,search,1000,1000,"{""200"": 1000}",{},570.74,722.823,728.726,1019000,51.44
+readonly_first,mixed,detail,1000,1000,"{""200"": 1000}",{},195.106,850.462,1061.936,973000,51.44
+readonly_first,mixed,authorize,1000,1000,"{""200"": 1000}",{},45.26,100.102,192.343,242000,51.44
+readonly_first,mixed,download,1000,1000,"{""200"": 1000}",{},158.283,190.428,203.51,1049184000,51.44
+readonly_first,control,search,1000,1000,"{""200"": 1000}",{},572.476,723.43,734.653,1019000,52.591
+readonly_first,control,detail,1000,1000,"{""200"": 1000}",{},196.672,618.34,793.305,973000,52.591
+readonly_first,control,authorize,0,0,{},{},,,,0,0.0
+readonly_first,control,download,0,0,{},{},,,,0,0.0
+readonly_repeat,mixed,search,1000,1000,"{""200"": 1000}",{},575.26,726.793,733.202,1019000,51.76
+readonly_repeat,mixed,detail,1000,1000,"{""200"": 1000}",{},198.123,799.421,989.283,973000,51.76
+readonly_repeat,mixed,authorize,1000,1000,"{""200"": 1000}",{},45.146,102.203,190.688,242000,51.76
+readonly_repeat,mixed,download,1000,1000,"{""200"": 1000}",{},158.093,189.747,203.184,1049184000,51.76
+readonly_repeat,control,search,1000,1000,"{""200"": 1000}",{},571.128,721.641,728.146,1019000,52.572
+readonly_repeat,control,detail,1000,1000,"{""200"": 1000}",{},187.466,626.679,797.975,973000,52.572
+readonly_repeat,control,authorize,0,0,{},{},,,,0,0.0
+readonly_repeat,control,download,0,0,{},{},,,,0,0.0
+limit1_first,mixed,search,1000,1000,"{""200"": 1000}",{},443.572,824.806,888.103,1019000,52.514
+limit1_first,mixed,detail,1000,1000,"{""200"": 1000}",{},10.223,160.075,563.873,973000,52.514
+limit1_first,mixed,authorize,1000,1000,"{""200"": 1000}",{},6.804,198.649,661.341,242000,52.514
+limit1_first,mixed,download,1000,1000,"{""200"": 1000}",{},8.056,104.68,357.95,1049184000,52.514
+limit1_first,control,search,1000,1000,"{""200"": 1000}",{},180.571,296.692,310.621,1019000,54.519
+limit1_first,control,detail,1000,1000,"{""200"": 1000}",{},3.182,3.595,3.924,973000,54.519
+limit1_first,control,authorize,0,0,{},{},,,,0,0.0
+limit1_first,control,download,0,0,{},{},,,,0,0.0
+limit1_repeat,mixed,search,1000,1000,"{""200"": 1000}",{},455.101,842.878,897.636,1019000,52.371
+limit1_repeat,mixed,detail,1000,1000,"{""200"": 1000}",{},10.654,151.53,467.683,973000,52.371
+limit1_repeat,mixed,authorize,1000,1000,"{""200"": 1000}",{},6.666,153.673,363.816,242000,52.371
+limit1_repeat,mixed,download,1000,1000,"{""200"": 1000}",{},7.717,101.012,276.728,1049184000,52.371
+limit1_repeat,control,search,1000,1000,"{""200"": 1000}",{},183.818,298.208,309.565,1019000,54.486
+limit1_repeat,control,detail,1000,1000,"{""200"": 1000}",{},3.003,3.645,3.942,973000,54.486
+limit1_repeat,control,authorize,0,0,{},{},,,,0,0.0
+limit1_repeat,control,download,0,0,{},{},,,,0,0.0
+limit1_instrumented,mixed,search,1000,1000,"{""200"": 1000}",{},464.853,865.733,919.175,1019000,52.315
+limit1_instrumented,mixed,detail,1000,1000,"{""200"": 1000}",{},10.44,199.063,579.41,973000,52.315
+limit1_instrumented,mixed,authorize,1000,1000,"{""200"": 1000}",{},6.987,138.47,463.573,242000,52.315
+limit1_instrumented,mixed,download,1000,1000,"{""200"": 1000}",{},7.999,106.194,484.136,1049184000,52.315
+limit1_instrumented,control,search,1000,1000,"{""200"": 1000}",{},192.775,312.047,326.765,1019000,54.431
+limit1_instrumented,control,detail,1000,1000,"{""200"": 1000}",{},3.507,3.933,7.886,973000,54.431
+limit1_instrumented,control,authorize,0,0,{},{},,,,0,0.0
+limit1_instrumented,control,download,0,0,{},{},,,,0,0.0
+restored_baseline,mixed,search,1000,1000,"{""200"": 1000}",{},158.61,1149.805,1585.906,1019000,51.552
+restored_baseline,mixed,detail,1000,1000,"{""200"": 1000}",{},74.136,150.599,431.644,973000,51.552
+restored_baseline,mixed,authorize,1000,1000,"{""200"": 1000}",{},50.523,88.815,246.703,242000,51.552
+restored_baseline,mixed,download,1000,1000,"{""200"": 1000}",{},153.017,197.801,207.575,1049184000,51.552
+restored_baseline,control,search,1000,1000,"{""200"": 1000}",{},159.063,862.896,1291.791,1019000,51.217
+restored_baseline,control,detail,1000,1000,"{""200"": 1000}",{},56.47,143.786,202.845,973000,51.217
+restored_baseline,control,authorize,0,0,{},{},,,,0,0.0
+restored_baseline,control,download,0,0,{},{},,,,0,0.0

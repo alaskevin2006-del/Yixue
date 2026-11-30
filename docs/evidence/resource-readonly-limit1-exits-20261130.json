@@ -1,0 +1,36 @@
+[
+  {
+    "label": "first",
+    "exit_code": 2,
+    "deadline_reached": false,
+    "external_deadline_seconds": 120,
+    "wall_seconds": 43.6,
+    "command": [
+      "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python",
+      "scripts/load_v1.py",
+      "--arrival",
+      "burst",
+      "--order",
+      "mixed,control",
+      "--output",
+      "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/docs/evidence/load100-resource-readonly-limit1-first-20261130.json"
+    ]
+  },
+  {
+    "label": "repeat",
+    "exit_code": 2,
+    "deadline_reached": false,
+    "external_deadline_seconds": 120,
+    "wall_seconds": 43.53,
+    "command": [
+      "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python",
+      "scripts/load_v1.py",
+      "--arrival",
+      "burst",
+      "--order",
+      "mixed,control",
+      "--output",
+      "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/docs/evidence/load100-resource-readonly-limit1-repeat-20261130.json"
+    ]
+  }
+]

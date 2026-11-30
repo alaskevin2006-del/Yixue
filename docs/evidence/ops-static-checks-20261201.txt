@@ -1,0 +1,75 @@
+$ .venv/bin/python -m pip check
+WARNING: The directory '/Users/s18859psp/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found.
+
+exit_code=0
+$ .venv/bin/python scripts/freeze-openapi.py --check
+Frozen OpenAPI matches runtime: 40 paths
+
+exit_code=0
+$ /Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node node_modules/eslint/bin/eslint.js .
+
+exit_code=0
+$ /Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/generate-api.mjs --check
+🍻 orval v8.50.0 - A swagger client generator for typescript
+yixue - Cleaning output folder
+yixue - 🎉 Yixue V1 isolated backend - Your OpenAPI spec has been converted into ready to use orval!
+src/api/generated/api.ts 83ms
+Generated API reproducibility: PASS (checked against committed/worktree bytes)
+
+exit_code=0
+$ /Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/test-api.mjs
+✖ generated calls emit repeated keys and preserve null success data (2.479833ms)
+✖ auth401 is an empty session; protected401 invalidates; malformed envelopes fail (0.02375ms)
+✖ generated requests retain idempotency, JSON nulls, and original binary bytes (0.015917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.600625
+
+✖ failing tests:
+
+test at ../../../../../../../private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/yixue-api-test-KRDqVm/api.test.mjs:579:1
+✖ generated calls emit repeated keys and preserve null success data (2.479833ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at ../../../../../../../private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/yixue-api-test-KRDqVm/api.test.mjs:592:1
+✖ auth401 is an empty session; protected401 invalidates; malformed envelopes fail (0.02375ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at ../../../../../../../private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/yixue-api-test-KRDqVm/api.test.mjs:603:1
+✖ generated requests retain idempotency, JSON nulls, and original binary bytes (0.015917ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+exit_code=1

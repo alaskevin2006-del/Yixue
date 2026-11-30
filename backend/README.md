@@ -85,7 +85,7 @@ npm run lint
 - 配置分离见 `development.env.example` 与 `production.env.example`。生产要求HTTPS来源、Secure Cookie、SMTP TLS、学生精确域和扫描器；环境变量凭证不放仓库。
 - 文件上限20MiB、最多10附件；PDF/PNG/JPEG可预览；DOCX/PPTX/XLSX/ZIP仅下载，旧二进制Office不支持。
 - 默认开发检查为文件格式/完整性/活动内容/压缩包边界校验。生产需实际扫描器；外部扫描失败或超时不放行。
-- 目前本地私有磁盘方案，不是云对象存储；反向代理、TLS、备份恢复、生产容量与扫描器均未验。
+- 目前本地私有磁盘方案，不是云对象存储；本地同源HTTPS、停写备份/新目录恢复和真实ClamAV接线已验，正式部署/官方病毒库/生产容量仍未验，见 [运维验收](../docs/v1-operations-acceptance.md)。
 - 不默认记录 HTTP access log，避免把短期下载token写入日志。部署时反向代理也应脱敏该路径。
 - 完整状态、证据及不能核验项见 [验收矩阵](../docs/v1-backend-acceptance.md) 与 [进度](../docs/v1-backend-progress.md)。
 
@@ -131,3 +131,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 最新性能定位与最小搜索修正见 [100会话定位报告](../docs/v1-load100-profile.md)：重复课程读取已减少，57项功能回归通过；100在途搜索P95≤300ms仍未验收通过。
 
 有界候选查询与最新61项回归见 [候选查询增量](../docs/v1-search-candidates.md)。100突发搜索P95仍高于300ms；局部改善不是性能验收通过。
+
+## 本地运维增量（2026-12-01）
+
+当前全量78项通过，新增同源HTTPS、停写锁、SQLite+附件清单备份/新目录恢复、真实ClamAV包装器与App上传验收。使用命令、配置、工具来源及限制见 [ops说明](../ops/README.md) 和 [验收报告](../docs/v1-operations-acceptance.md)。运行中的App会拒绝离线备份；停掉所有写入者后还需显式 `--writes-stopped`。不要删除锁或恢复中断标记来绕过保护。

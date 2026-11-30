@@ -1,0 +1,11 @@
+✔ generated calls emit repeated keys and preserve null success data (14.932875ms)
+✔ auth401 is an empty session; protected401 invalidates; malformed envelopes fail (2.53925ms)
+✔ generated requests retain idempotency, JSON nulls, and original binary bytes (2.710375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.768084

@@ -1,0 +1,15 @@
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$YIXUE_LOCAL_ADDRESS:https://localhost:8443} {
+	bind 127.0.0.1
+	tls internal
+	import routes.caddy
+}

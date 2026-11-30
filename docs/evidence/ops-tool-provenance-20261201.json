@@ -1,0 +1,29 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.9.6",
+  "sqlite": "3.51.0",
+  "node": "24.22.3",
+  "caddy": {
+    "version": "2.11.9",
+    "source": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_mac_arm64.tar.gz",
+    "archive_sha256": "d075afc620376679a77b453399bf7ada264cab3280b2833e4ed1372abc0c1c13",
+    "archive_sha512": "166a8fdd183dc597ebe3a12d71e2e8eb313ab673ae8d3e286cb92bb0078d04233c23347543f7d7e8285b44136416e6718b0d106afe973de8ede4d81b6809c6bb",
+    "official_checksums": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_checksums.txt",
+    "sha512_matches": true,
+    "runtime_sha256": "151fe2febcc0e7baf8a88d2e206953b813975aca3b0e35dd5573d826972caecd"
+  },
+  "clamav": {
+    "version": "1.5.5",
+    "source": "https://www.clamav.net/downloads/production/clamav-1.5.5.macos.universal.pkg",
+    "package_sha256": "b69eecbfc4eba394d7ee44b07abe9d0215801c14819465876b6e5c739205fb51",
+    "original_program_sha256": "7f631fa1878785a77a9f7c43f604e08edf83d89a3e4acea5bb17369522ff9b86",
+    "relocated_program_sha256": "b9b847845e4695d5b8baf646774f3f4bd8d3716381fcf3fb16509acec0a5e07e",
+    "relocation": "project-local rpath @executable_path/../lib; codesign --force --sign -; original package retained",
+    "signatures": "harmless custom NDB only, no real malware, no production signature freshness/coverage claim"
+  },
+  "library_package": {
+    "name": "yixue-ops-preflight.tar.gz",
+    "obtained": false,
+    "reason": "no Library binary download capability or local file found; independently implemented fallback authorized"
+  }
+}

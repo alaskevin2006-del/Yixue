@@ -1,0 +1,10 @@
+# Template only. Configure an approved domain, persistent Caddy storage and
+# firewall before using it. No production domain/certificate has been deployed.
+{
+	admin off
+	persist_config off
+}
+
+{$YIXUE_PUBLIC_DOMAIN} {
+	import routes.caddy
+}

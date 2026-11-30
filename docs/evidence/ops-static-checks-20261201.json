@@ -1,0 +1,52 @@
+[
+  {
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.236
+  },
+  {
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "command": [
+      ".venv/bin/python",
+      "scripts/freeze-openapi.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.233
+  },
+  {
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "node_modules/eslint/bin/eslint.js",
+      "."
+    ],
+    "exit_code": 0,
+    "seconds": 1.21
+  },
+  {
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "scripts/generate-api.mjs",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.452
+  },
+  {
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "scripts/test-api.mjs"
+    ],
+    "exit_code": 1,
+    "seconds": 0.1
+  }
+]

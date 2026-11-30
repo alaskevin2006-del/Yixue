@@ -8,9 +8,12 @@ import hashlib
 from pathlib import Path
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from .runtime_lock import acquire
 
 ROOT = Path(os.environ.get("YIXUE_DATA_DIR", ".local/v1")).resolve()
 ROOT.mkdir(parents=True, exist_ok=True, mode=0o700)
+# Cover file writes outside SQLite transactions, including streaming uploads.
+_runtime_guard = acquire(ROOT)
 FILES = ROOT / "files"
 FILES.mkdir(exist_ok=True, mode=0o700)
 PRODUCTION = os.environ.get("YIXUE_ENV", "development") == "production"

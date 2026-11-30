@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_backup_preserves_nested_inspection_crash_leftover ____________
+
+server = <conftest.Server object at 0x10746ac10>
+pdf = b'%PDF-1.3\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<<\n/Producer (pypdf)\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Count 1\n/Kids ...n0000000113 00000 n \n0000000162 00000 n \ntrailer\n<<\n/Size 5\n/Root 3 0 R\n/Info 1 0 R\n>>\nstartxref\n256\n%%EOF\n'
+tmp_path = PosixPath('/private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/pytest-of-s18859psp/pytest-449/test_backup_preserves_nested_i0')
+
+    def test_backup_preserves_nested_inspection_crash_leftover(server, pdf, tmp_path):
+        server.stop()
+        source, backup, restored = server.folder / "data", tmp_path / "backup", tmp_path / "restored"
+        # Same basename family as inspect_archive; simulate a killed process leaving
+        # an unreferenced nested-document file before its finally cleanup executes.
+        name = "inspect_0123456789abcdef01234567.tmp"
+        (source / "files" / name).write_bytes(pdf)
+        result = backup_cli("backup", source, backup, "--writes-stopped")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: Operation refused: invalid private filename
+E
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-m', 'backend.ba...ested_i0/backup', '--writes-stopped'], returncode=1, stdout='', stderr='Operation refused: invalid private filename\n').returncode
+
+tests/v1/test_operations.py:234: AssertionError
+=========================== short test summary info ============================
+FAILED tests/v1/test_operations.py::test_backup_preserves_nested_inspection_crash_leftover
+1 failed in 0.62s
+
+exit_code=1

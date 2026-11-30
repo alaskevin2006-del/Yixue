@@ -1,0 +1,15 @@
+{
+  "tls_ca_verified": true,
+  "untrusted_ca_rejected": true,
+  "production_app": true,
+  "secure_session": true,
+  "desktop_mobile_deeplink_pdf": true,
+  "same_origin_api": true,
+  "private_paths_404": true,
+  "api_404_json": true,
+  "upstream_down_502_json": true,
+  "restart_persistence": true,
+  "scanner_clean_ready_marker_failed": true,
+  "smtp": "one development loopback delivery; production not contacted",
+  "pdf_sha256": "8cfddae2ffd8d38dbfcede1423d130f3e549bf5fb415183b46f2e0023fe2f2c4"
+}

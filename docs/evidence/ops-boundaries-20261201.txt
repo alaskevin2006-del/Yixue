@@ -1,0 +1,28 @@
+.........F                                                               [100%]
+=================================== FAILURES ===================================
+_______ test_backup_includes_committed_wal_without_changing_source_mode ________
+
+server = <conftest.Server object at 0x1075882b0>
+tmp_path = PosixPath('/private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/pytest-of-s18859psp/pytest-444/test_backup_includes_committed0')
+
+    def test_backup_includes_committed_wal_without_changing_source_mode(server, tmp_path):
+        server.stop()
+        source, backup = server.folder / "data", tmp_path / "backup"
+        # Supplemental offline DB fixture, not a change to the runtime journal mode.
+        with sqlite3.connect(source / "v1.sqlite3") as connection:
+            assert connection.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+            connection.execute("PRAGMA wal_autocheckpoint=0")
+            connection.execute("INSERT INTO audit(actor,action,target,at) VALUES('fixture','wal','fixture','now')")
+            connection.commit()
+            assert (source / "v1.sqlite3-wal").stat().st_size > 0
+            result = backup_cli("backup", source, backup, "--writes-stopped")
+>           assert result.returncode == 0, result.stderr
+E           AssertionError: Operation refused: unable to open database file
+E
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-m', 'backend.ba...ted0/backup', '--writes-stopped'], returncode=1, stdout='', stderr='Operation refused: unable to open database file\n').returncode
+
+tests/v1/test_operations.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED tests/v1/test_operations.py::test_backup_includes_committed_wal_without_changing_source_mode
+1 failed, 9 passed in 7.04s

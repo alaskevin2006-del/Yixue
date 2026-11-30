@@ -1,5 +1,7 @@
 # V1 后端验收矩阵
 
+最新非压测运维验收：**2026-12-01 全量78项通过**；同源HTTPS、真实App数据停写备份/新目录恢复、ClamAV接线与失败关闭见 [运维报告](v1-operations-acceptance.md)。下文保留各历史轮次，不将本地结果等同正式上线；性能300ms目标仍失败。
+
 输入冻结、差异与范围见 [进度](v1-backend-progress.md)。实现基于真实前端 `d9282d95f17f84716b758bd73775d39da69ae018`；完整接口描述见 [OpenAPI](../openapi.json)。所有数据由测试运行时生成，数据库、邮箱原件、文件与浏览器图片位于忽略目录/临时目录，不提交。
 
 测试入口：[HTTP 集成测试](../tests/v1/test_http.py)、[真实浏览器测试](../tests/v1/test_browser.py)、[独立进程/SMTP harness](../tests/v1/conftest.py)。每个测试使用独立 SQLite/文件/邮箱目录、真实回环 HTTP 与 SMTP、随机端口；没有 TestClient、mock 业务 API、万能验证码或直接伪造登录 cookie。当前补充注册测试包含专门标记的旧库/会话迁移与Cookie属性夹具；一般业务流程仍经真实SMTP和HTTP。过期测试将测试数据库的 expires 调至过去；30 秒重发是实际等待，竞态通过并发 HTTP 发起。

@@ -1,0 +1,95 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_backup_requires_stopped_writers_and_explicit_ack _____________
+
+server = <conftest.Server object at 0x108afc9a0>
+tmp_path = PosixPath('/private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/pytest-of-s18859psp/pytest-437/test_backup_requires_stopped_w0')
+
+    def test_backup_requires_stopped_writers_and_explicit_ack(server, tmp_path):
+        source = server.env["YIXUE_DATA_DIR"]
+        target = tmp_path / "backup"
+        result = backup_cli("backup", source, target, "--writes-stopped")
+        assert result.returncode != 0
+>       assert "writers are running" in result.stderr
+E       AssertionError: assert 'writers are running' in '/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n'
+E        +  where '/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n' = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-m', 'backend.ba... stderr='/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n').stderr
+
+tests/v1/test_operations.py:26: AssertionError
+____________ test_app_refuses_backup_lock_before_any_database_write ____________
+
+server = <conftest.Server object at 0x108fc0910>
+
+    def test_app_refuses_backup_lock_before_any_database_write(server):
+        server.stop()
+        folder = server.folder / "data"
+        before = (folder / "v1.sqlite3").read_bytes()
+        with (folder / ".runtime.lock").open("a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            result = subprocess.run([PYTHON, "-c", "import backend.core"],
+                                    cwd=ROOT, env=server.env, capture_output=True, text=True)
+>           assert result.returncode != 0
+E           AssertionError: assert 0 != 0
+E            +  where 0 = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-c', 'import backend.core'], returncode=0, stdout='', stderr='').returncode
+
+tests/v1/test_operations.py:44: AssertionError
+__________________ test_app_backup_restore_snapshot_over_http __________________
+
+server = <conftest.Server object at 0x108f21430>
+pdf = b'%PDF-1.3\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<<\n/Producer (pypdf)\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Count 1\n/Kids ...n0000000113 00000 n \n0000000162 00000 n \ntrailer\n<<\n/Size 5\n/Root 3 0 R\n/Info 1 0 R\n>>\nstartxref\n256\n%%EOF\n'
+tmp_path = PosixPath('/private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/pytest-of-s18859psp/pytest-437/test_app_backup_restore_snapsh0')
+
+    def test_app_backup_restore_snapshot_over_http(server, pdf, tmp_path):
+        admin = server.login("admin@example.test")
+        owner = server.login("owner@example.test")
+        reader = server.login("reader@example.test")
+        tax = taxonomy(admin)
+        _, ready = upload(owner, pdf)
+        fid = ready["file_id"]
+        body = fields(tax, fid)
+        visible = data(owner.post("/resources", json=body,
+                                 headers={"Idempotency-Key": "before-visible"}), 201)
+        hidden = data(owner.post("/resources", json={**body, "title": "备份前隐藏"},
+                                headers={"Idempotency-Key": "before-hidden"}), 201)
+        data(admin.patch("/admin/resources/" + hidden["id"] + "/visibility",
+                         json={"visibility": "hidden", "reason": "恢复验证"}))
+        audit_before = data(admin.get("/admin/audit"))["total"]
+        source = server.folder / "data"
+        backup = tmp_path / "backup"
+        restored = tmp_path / "restored"
+        server.stop()
+        result = backup_cli("backup", source, backup, "--writes-stopped")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: /Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup
+E
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-m', 'backend.ba... stderr='/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n').returncode
+
+tests/v1/test_operations.py:69: AssertionError
+_____________ test_backup_rejects_missing_attachment_and_symlinks ______________
+
+server = <conftest.Server object at 0x10903d790>
+pdf = b'%PDF-1.3\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<<\n/Producer (pypdf)\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Count 1\n/Kids ...n0000000113 00000 n \n0000000162 00000 n \ntrailer\n<<\n/Size 5\n/Root 3 0 R\n/Info 1 0 R\n>>\nstartxref\n256\n%%EOF\n'
+tmp_path = PosixPath('/private/var/folders/j7/wfv1x2q17s59g68d44tnb6d40000gn/T/pytest-of-s18859psp/pytest-437/test_backup_rejects_missing_at0')
+
+    def test_backup_rejects_missing_attachment_and_symlinks(server, pdf, tmp_path):
+        admin = server.login("admin@example.test")
+        _, ready = upload(admin, pdf)
+        fid = ready["file_id"]
+        data(admin.post("/resources", json=fields(taxonomy(admin), fid),
+                        headers={"Idempotency-Key": "missing"}), 201)
+        server.stop()
+        source = server.folder / "data"
+        (source / "files" / fid).unlink()
+        result = backup_cli("backup", source, tmp_path / "missing", "--writes-stopped")
+>       assert result.returncode != 0 and "missing attachment" in result.stderr
+E       AssertionError: assert (1 != 0 and 'missing attachment' in '/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n')
+E        +  where 1 = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-m', 'backend.ba... stderr='/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n').returncode
+E        +  and   '/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n' = CompletedProcess(args=['/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python', '-m', 'backend.ba... stderr='/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/.venv/bin/python: No module named backend.backup\n').stderr
+
+tests/v1/test_operations.py:110: AssertionError
+=========================== short test summary info ============================
+FAILED tests/v1/test_operations.py::test_backup_requires_stopped_writers_and_explicit_ack
+FAILED tests/v1/test_operations.py::test_app_refuses_backup_lock_before_any_database_write
+FAILED tests/v1/test_operations.py::test_app_backup_restore_snapshot_over_http
+FAILED tests/v1/test_operations.py::test_backup_rejects_missing_attachment_and_symlinks
+4 failed in 2.34s

@@ -1,0 +1,37 @@
+# Only frontend/dist may be served. YIXUE_DATA_DIR must be outside that root.
+root * {$YIXUE_FRONTEND_DIST}
+header X-Content-Type-Options nosniff
+
+@api path /api /api/* /healthz
+handle @api {
+	header Cache-Control no-store
+	reverse_proxy {$YIXUE_UPSTREAM:127.0.0.1:8000}
+}
+
+@private path /files /files/* /v1.sqlite3* /.env* /.git* /.local* /manifest.json /mockServiceWorker.js
+handle @private {
+	respond "Not found" 404
+}
+
+@assets path /assets/* /favicon.ico
+handle @assets {
+	file_server
+}
+
+handle {
+	header Cache-Control no-store
+	try_files {path} /index.html
+	file_server
+}
+
+handle_errors {
+	@api_error path /api /api/* /healthz
+	handle @api_error {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond `{"code":"UPSTREAM_UNAVAILABLE","message":"服务暂时不可用","data":null}` {http.error.status_code}
+	}
+	handle {
+		respond "Not found" {http.error.status_code}
+	}
+}

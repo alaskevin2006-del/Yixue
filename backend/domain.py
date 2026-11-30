@@ -217,6 +217,49 @@ def page(items, query):
     }
 
 
+def resource_candidates(c, q):
+    """Decode only keyword candidates; the original filters remain authoritative.
+
+    No persisted index/cache: course fields and resource fields are read inside
+    the caller's existing transaction. SQLite still scans all resource JSON.
+    """
+    keyword = q.get("keyword", "").strip().casefold()
+    if not keyword:
+        return rows(c, "resource")
+    # Preserve the original path on SQLite builds without the JSON extension.
+    try:
+        c.execute("SELECT json_extract('{}', '$')").fetchone()
+    except sqlite3.OperationalError:
+        return rows(c, "resource")
+    courses = {item["id"]: item for item in rows(c, "course")}
+
+    def matches(title, course_id, aliases):
+        course = courses.get(course_id, {})
+        return keyword in " ".join(
+            [title, course.get("name", ""), *course.get("aliases", []),
+             *(json.loads(aliases) if aliases is not None else [])]
+        ).casefold()
+
+    c.create_function("yixue_resource_match", 3, matches)
+    # Some Python/SQLite callback bridges truncate text at NUL. Conservatively
+    # retain JSON containing an escaped NUL; the original Python filter decides.
+    candidates = c.execute(
+        """SELECT data FROM objects WHERE kind='resource'
+            AND (instr(data, ?) > 0 OR yixue_resource_match(
+                CASE WHEN json_type(data, '$.title') IS NULL
+                     THEN coalesce(json_extract(data, '$.name'), '')
+                     ELSE json_extract(data, '$.title') END,
+                json_extract(data, '$.course_id'),
+                json_extract(data, '$.aliases'))) LIMIT 101""",
+        (r"\u0000",),
+    ).fetchall()
+    # Broad queries use the original full result set, never a truncated page.
+    # Stop the extra candidate pass early once it cannot meaningfully narrow.
+    if len(candidates) > 100:
+        return rows(c, "resource")
+    return [json.loads(row[0]) for row in candidates]
+
+
 def filtered(c, items, q):
     keyword = q.get("keyword", "").strip().casefold()
     for key in (

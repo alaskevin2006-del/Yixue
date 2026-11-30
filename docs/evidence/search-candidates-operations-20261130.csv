@@ -1,0 +1,41 @@
+run,phase,operation,attempted,valid_success,http_codes,errors,p50_ms,p95_ms,p99_ms,bytes_received,actual_ops_per_second
+baseline,mixed,search,1000,1000,"{""200"": 1000}",{},264.798,1462.886,1910.7,1019000,49.353
+baseline,mixed,detail,1000,1000,"{""200"": 1000}",{},110.558,275.186,515.547,973000,49.353
+baseline,mixed,authorize,1000,1000,"{""200"": 1000}",{},56.626,98.026,207.843,242000,49.353
+baseline,mixed,download,1000,1000,"{""200"": 1000}",{},195.993,247.683,270.977,1049184000,49.353
+baseline,control,search,1000,1000,"{""200"": 1000}",{},260.684,1463.768,2012.541,1019000,51.002
+baseline,control,detail,1000,1000,"{""200"": 1000}",{},90.368,265.572,284.685,973000,51.002
+baseline,control,authorize,0,0,{},{},,,,0,0.0
+baseline,control,download,0,0,{},{},,,,0,0.0
+rejected_nul_candidate,mixed,search,1000,1000,"{""200"": 1000}",{},138.488,1159.069,1592.373,1019000,50.964
+rejected_nul_candidate,mixed,detail,1000,1000,"{""200"": 1000}",{},68.151,136.618,350.03,973000,50.964
+rejected_nul_candidate,mixed,authorize,1000,1000,"{""200"": 1000}",{},48.846,78.678,199.828,242000,50.964
+rejected_nul_candidate,mixed,download,1000,1000,"{""200"": 1000}",{},156.746,197.854,209.094,1049184000,50.964
+rejected_nul_candidate,control,search,1000,1000,"{""200"": 1000}",{},137.451,950.24,1279.504,1019000,51.784
+rejected_nul_candidate,control,detail,1000,1000,"{""200"": 1000}",{},54.468,121.242,145.456,973000,51.784
+rejected_nul_candidate,control,authorize,0,0,{},{},,,,0,0.0
+rejected_nul_candidate,control,download,0,0,{},{},,,,0,0.0
+final,mixed,search,1000,1000,"{""200"": 1000}",{},158.591,1060.132,1477.124,1019000,52.128
+final,mixed,detail,1000,1000,"{""200"": 1000}",{},77.045,154.12,473.313,973000,52.128
+final,mixed,authorize,1000,1000,"{""200"": 1000}",{},51.62,103.138,255.147,242000,52.128
+final,mixed,download,1000,1000,"{""200"": 1000}",{},151.229,196.917,210.809,1049184000,52.128
+final,control,search,1000,1000,"{""200"": 1000}",{},157.382,848.375,1270.494,1019000,51.78
+final,control,detail,1000,1000,"{""200"": 1000}",{},56.374,141.117,192.644,973000,51.78
+final,control,authorize,0,0,{},{},,,,0,0.0
+final,control,download,0,0,{},{},,,,0,0.0
+repeat,mixed,search,1000,1000,"{""200"": 1000}",{},157.746,1152.92,1579.276,1019000,52.087
+repeat,mixed,detail,1000,1000,"{""200"": 1000}",{},72.441,147.125,353.951,973000,52.087
+repeat,mixed,authorize,1000,1000,"{""200"": 1000}",{},51.756,106.35,255.473,242000,52.087
+repeat,mixed,download,1000,1000,"{""200"": 1000}",{},154.037,197.523,210.803,1049184000,52.087
+repeat,control,search,1000,1000,"{""200"": 1000}",{},156.393,1157.759,1493.344,1019000,51.791
+repeat,control,detail,1000,1000,"{""200"": 1000}",{},54.094,140.488,172.753,973000,51.791
+repeat,control,authorize,0,0,{},{},,,,0,0.0
+repeat,control,download,0,0,{},{},,,,0,0.0
+instrumented_final,mixed,search,1000,1000,"{""200"": 1000}",{},161.97,1164.303,1584.592,1019000,51.308
+instrumented_final,mixed,detail,1000,1000,"{""200"": 1000}",{},81.265,162.051,460.064,973000,51.308
+instrumented_final,mixed,authorize,1000,1000,"{""200"": 1000}",{},54.826,95.306,311.444,242000,51.308
+instrumented_final,mixed,download,1000,1000,"{""200"": 1000}",{},154.517,199.781,222.423,1049184000,51.308
+instrumented_final,control,search,1000,1000,"{""200"": 1000}",{},163.296,1066.832,1484.814,1019000,50.958
+instrumented_final,control,detail,1000,1000,"{""200"": 1000}",{},62.865,148.631,168.38,973000,50.958
+instrumented_final,control,authorize,0,0,{},{},,,,0,0.0
+instrumented_final,control,download,0,0,{},{},,,,0,0.0

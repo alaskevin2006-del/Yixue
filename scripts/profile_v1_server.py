@@ -76,6 +76,8 @@ def timed(original, name):
 
 implementation.rows = timed(implementation.rows, "rows")
 domain.filtered = timed(domain.filtered, "filter")
+if hasattr(domain, "resource_candidates"):
+    domain.resource_candidates = timed(domain.resource_candidates, "candidates")
 auth.principal = timed(auth.principal, "principal")
 original_pool = implementation.run_in_threadpool
 

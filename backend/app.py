@@ -262,7 +262,7 @@ def dispatch(request, response, body):
                     response.status_code = 201
                     return ok(result)
                 if method == "GET":
-                    items = rows(c, "resource")
+                    items = d.resource_candidates(c, q)
                     if own:
                         items = [x for x in items if x["owner_id"] == user["id"]]
                     elif not management:

@@ -123,3 +123,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 ## B11 生成契约
 
 当前前端已使用Orval生成调用与类型。更改schema后先运行 `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/freeze-openapi.py`，再在frontend运行 `npm run api:generate`。提交前运行冻结 `--check`、`npm run api:check`、`npm run test:api` 及build/lint。生成依赖要求Node>=22.18.0，详见 [B11交接](../docs/v1-b11-generated-contract.md)。旧独立frontend-v1不能直接消费当前verify分支契约。
+
+## 100用户隔离压测
+
+本机可重跑脚本为 `scripts/load_v1.py`，仅自行启动回环服务和临时数据库，不接受远程URL。实测错峰负载达到本地搜索目标，但100在途突发未达到P95≤300ms；候选只读事务变更因退化已撤回。命令、完整数据和边界见 [压测报告](../docs/v1-load100-report.md)。

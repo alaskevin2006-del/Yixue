@@ -1,0 +1,36 @@
+diff --git a/backend/app.py b/backend/app.py
+index 0b33d7c..b8244ff 100644
+--- a/backend/app.py
++++ b/backend/app.py
+@@ -136,7 +136,8 @@ def dispatch(request, response, body):
+         return ok(auth.registration_info(request))
+     if path == ["auth", "register"] and method == "POST":
+         return ok(auth.register(body, request, response))
+-    with db() as c:
++    # Preview GET creates a grant; other GET handlers only read a snapshot.
++    with db(readonly=method == "GET" and path[0] != "files") as c:
+         user = auth.principal(request, c)
+         if path == ["auth", "me"] and method == "GET":
+             return ok(user)
+diff --git a/backend/core.py b/backend/core.py
+index 076b217..5b7788e 100644
+--- a/backend/core.py
++++ b/backend/core.py
+@@ -51,13 +51,15 @@ def digest(value):
+ 
+ 
+ @contextmanager
+-def db():
++def db(*, readonly=False):
+     conn = sqlite3.connect(ROOT / "v1.sqlite3", timeout=30)
+     conn.row_factory = sqlite3.Row
+     conn.execute("PRAGMA foreign_keys=ON")
+     conn.execute("PRAGMA busy_timeout=30000")
+     try:
+-        conn.execute("BEGIN IMMEDIATE")
++        if readonly:
++            conn.execute("PRAGMA query_only=ON")
++        conn.execute("BEGIN" if readonly else "BEGIN IMMEDIATE")
+         yield conn
+         conn.commit()
+     except Exception:

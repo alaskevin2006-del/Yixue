@@ -1,0 +1,1 @@
+CONFIRMED: baseline metadata GET waits for writer reservation; candidate patch was rejected on load evidence.

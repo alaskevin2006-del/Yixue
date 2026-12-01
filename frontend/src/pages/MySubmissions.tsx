@@ -2,7 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { Message } from "../components/ui";
-import { PageControls, ResourceState } from "../components/Management";
+import {
+  PageControls,
+  ResourceState,
+  ResourceFeedback,
+} from "../components/Management";
 
 export default function MySubmissions() {
   const [params, setParams] = useSearchParams();
@@ -87,17 +91,20 @@ export default function MySubmissions() {
                     </Link>
                   </h2>
                   <ResourceState item={item} />
+                  <ResourceFeedback item={item} />
                   <p className="muted">
                     {item.course.name} ·{" "}
                     {new Date(item.created_at).toLocaleString("zh-CN")}
                   </p>
                 </div>
-                <Link
-                  className="button"
-                  to={`/profile/submissions/${encodeURIComponent(item.id)}/edit`}
-                >
-                  编辑投稿
-                </Link>
+                {item.can_edit && (
+                  <Link
+                    className="button"
+                    to={`/profile/submissions/${encodeURIComponent(item.id)}/edit`}
+                  >
+                    编辑投稿
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

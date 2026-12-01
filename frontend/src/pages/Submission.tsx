@@ -86,6 +86,8 @@ export default function Submission({ mode }: { mode?: "own" | "admin" }) {
         />
       ) : mode && !existing.data ? (
         <Message title="正在加载资料…" busy />
+      ) : mode && existing.data && !existing.data.can_edit ? (
+        <Message title="当前资料不可编辑" />
       ) : catalog.isError || config.isError ? (
         <Message
           title="投稿配置加载失败。"

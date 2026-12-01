@@ -1,6 +1,7 @@
 """Resource, taxonomy and moderation rules; callers hold one write transaction."""
 
 import json
+import re
 from .core import *
 from .auth import fail
 
@@ -164,7 +165,28 @@ def attachment(f):
     }
 
 
-def view(c, item, kind="resource", private=False):
+def resource_permissions(item, user):
+    owner = bool(user and item["owner_id"] == user["id"])
+    return {
+        "can_edit": bool(owner or (user and user["role"] == "admin")),
+        "can_withdraw": owner and item["visibility"] != "withdrawn",
+    }
+
+
+def public_reason(value):
+    # Moderation text is user-facing. Never reuse internal audit/upload diagnostics.
+    if not isinstance(value, str) or not value.strip():
+        return None
+    if re.search(
+        r"@|(?:/[^\s/]+){2}|[A-Za-z]:\\|traceback|stack\s*trace|\b\w*(?:Error|Exception)\b|[\x00-\x08\x0b-\x1f]",
+        value,
+        re.I,
+    ):
+        return None
+    return value
+
+
+def view(c, item, kind="resource", private=False, user=None):
     result = {
         k: v
         for k, v in item.items()
@@ -176,6 +198,13 @@ def view(c, item, kind="resource", private=False):
             "file_ids",
             "share_confirmed",
             "owner_id",
+            "review_reason",
+            "visibility_reason",
+            "safety_reason",
+            "can_edit",
+            "can_withdraw",
+            "uploader",
+            "uploader_id",
         )
     }
     result["colleges"] = [required(c, "college", i) for i in item["college_ids"]]
@@ -187,7 +216,32 @@ def view(c, item, kind="resource", private=False):
         ]
         result["file_count"] = len(result["files"])
         if private:
-            result["uploader_id"] = item["owner_id"]
+            permissions = resource_permissions(item, user)
+            if not permissions["can_edit"]:
+                fail(403, "FORBIDDEN", "无权查看投稿信息")
+            result.update(permissions)
+            result["review_reason"] = (
+                public_reason(item.get("review_reason"))
+                if item["review_status"] == "rejected"
+                else None
+            )
+            result["visibility_reason"] = (
+                public_reason(item.get("visibility_reason"))
+                if item["visibility"] == "hidden"
+                else None
+            )
+            # No resource-level safety failure transition exists yet. Historical
+            # upload/audit text cannot establish a trustworthy current reason.
+            result["safety_reason"] = None
+            if private == "admin":
+                uploader = c.execute(
+                    "SELECT display_name FROM users WHERE id=?", (item["owner_id"],)
+                ).fetchone()
+                result["uploader"] = {
+                    "id": item["owner_id"],
+                    "display_name": (uploader["display_name"] if uploader else None)
+                    or "未设置昵称",
+                }
     else:
         result["submission_count"] = sum(
             1 for r in rows(c, "resource") if r.get("request_id") == item["id"]
@@ -235,10 +289,17 @@ def resource_candidates(c, q):
 
     def matches(title, course_id, aliases):
         course = courses.get(course_id, {})
-        return keyword in " ".join(
-            [title, course.get("name", ""), *course.get("aliases", []),
-             *(json.loads(aliases) if aliases is not None else [])]
-        ).casefold()
+        return (
+            keyword
+            in " ".join(
+                [
+                    title,
+                    course.get("name", ""),
+                    *course.get("aliases", []),
+                    *(json.loads(aliases) if aliases is not None else []),
+                ]
+            ).casefold()
+        )
 
     c.create_function("yixue_resource_match", 3, matches)
     # Some Python/SQLite callback bridges truncate text at NUL. Conservatively
@@ -343,7 +404,12 @@ def create_resource(c, data, user, key, is_admin=False):
     if cached:
         if cached["hash"] != hashed:
             fail(409, "STATE_CONFLICT", "幂等键已用于不同内容")
-        return json.loads(cached["response"])
+        return view(
+            c,
+            required(c, "resource", json.loads(cached["response"])["id"]),
+            private="admin" if is_admin else "own",
+            user=user,
+        )
     obj = validate_fields(c, data)
     attach_check(c, obj, user)
     obj.update(
@@ -351,6 +417,8 @@ def create_resource(c, data, user, key, is_admin=False):
         owner_id=user["id"],
         review_status="approved" if is_admin else "pending",
         safety_status="passed",
+        review_reason=None,
+        visibility_reason=None,
         visibility="published",
         download_count=0,
         created_at=stamp(),
@@ -358,7 +426,7 @@ def create_resource(c, data, user, key, is_admin=False):
     )
     put(c, "resource", obj)
     audit(c, user, "resource.create", obj["id"])
-    result = view(c, obj, private=True)
+    result = view(c, obj, private="admin" if is_admin else "own", user=user)
     c.execute(
         "INSERT INTO idempotency VALUES(?,?,?,?)",
         (user["id"], key, hashed, json.dumps(result)),
@@ -367,10 +435,13 @@ def create_resource(c, data, user, key, is_admin=False):
 
 
 def edit_resource(c, obj, data, user, is_admin=False):
+    if not resource_permissions(obj, user)["can_edit"]:
+        fail(403, "FORBIDDEN", "无权编辑资料")
     updated = validate_fields(c, data, previous=obj)
     attach_check(c, updated, user, obj)
     if not is_admin:
         updated["review_status"] = "pending"
+        updated["review_reason"] = None
     updated["updated_at"] = stamp()
     put(c, "resource", updated)
     audit(c, user, "resource.edit", obj["id"])
@@ -379,21 +450,31 @@ def edit_resource(c, obj, data, user, is_admin=False):
 
 def moderate(c, obj, action, data, user):
     reason = text(data.get("reason"), "原因", action in ("reject", "hide"))
+    if action in ("reject", "hide") and public_reason(reason) is None:
+        fail(
+            422,
+            "VALIDATION_ERROR",
+            "原因向投稿人展示，请勿包含邮箱、内部路径或异常诊断",
+        )
     if action in ("publish", "approve", "hide") and obj["visibility"] == "withdrawn":
         fail(409, "STATE_CONFLICT", "不能恢复用户已撤回资料")
     if action == "approve":
         obj["review_status"] = "approved"
+        obj["review_reason"] = None
     elif action == "reject":
         obj.update(
             review_status="rejected",
+            review_reason=reason,
             visibility="withdrawn" if obj["visibility"] == "withdrawn" else "hidden",
         )
     elif action == "hide":
         obj["visibility"] = "hidden"
+        obj["visibility_reason"] = reason
     elif action == "publish":
         if obj["safety_status"] != "passed" or obj["review_status"] == "rejected":
             fail(409, "STATE_CONFLICT", "资料当前不可上架")
         obj["visibility"] = "published"
+        obj["visibility_reason"] = None
     else:
         fail(422, "VALIDATION_ERROR", "操作不正确")
     obj["updated_at"] = stamp()

@@ -994,3 +994,94 @@ def test_same_tab_real_login_logout_isolates_owner_and_admin_history(
             )
         finally:
             browser.close()
+
+
+def test_owner_sees_private_reasons_and_server_permissions(server, frontend, pdf):
+    admin = server.login("admin@example.test")
+    owner = server.login("owner@example.test")
+    other = server.login("other@example.test")
+    tax = taxonomy(admin)
+    _, file = upload(owner, pdf)
+    item = data(
+        owner.post(
+            "/resources",
+            json={**fields(tax, file["file_id"]), "title": "原因展示样本"},
+            headers={"Idempotency-Key": "reason-ui"},
+        ),
+        201,
+    )
+    manage = "/admin/resources/" + item["id"]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            page = browser.new_page()
+            browser_session(page, frontend, owner)
+            page.get_by_role("link", name="我的投稿", exact=True).click()
+            page.get_by_role("link", name="原因展示样本", exact=True).click()
+            expect(
+                page.get_by_role("heading", name="原因展示样本", level=1, exact=True)
+            ).to_be_visible()
+            data(
+                admin.patch(
+                    manage + "/visibility",
+                    json={"visibility": "hidden", "reason": "请补充教材来源"},
+                )
+            )
+            data(
+                admin.post(
+                    manage + "/review",
+                    json={"decision": "rejected", "reason": "缺少参考答案页"},
+                )
+            )
+            page.reload()
+            expect(
+                page.get_by_text("审核未通过：缺少参考答案页", exact=True)
+            ).to_be_visible()
+            expect(
+                page.get_by_text("下架原因：请补充教材来源", exact=True)
+            ).to_be_visible()
+            assert other.get("/users/me/resources/" + item["id"]).status_code == 403
+            assert other.get("/resources/" + item["id"]).status_code == 404
+            page.get_by_role("link", name="编辑投稿", exact=True).click()
+            page.get_by_label("资料标题", exact=True).fill("原因修正样本")
+            page.get_by_role("button", name="保存修改", exact=True).click()
+            page.get_by_role("link", name="查看投稿", exact=True).click()
+            expect(
+                page.get_by_text("下架原因：请补充教材来源", exact=True)
+            ).to_be_visible()
+            expect(
+                page.get_by_text("审核未通过：缺少参考答案页", exact=True)
+            ).to_have_count(0)
+            data(admin.post(manage + "/review", json={"decision": "approved"}))
+            page.reload()
+            expect(
+                page.get_by_text("下架原因：请补充教材来源", exact=True)
+            ).to_be_visible()
+            data(admin.patch(manage + "/visibility", json={"visibility": "published"}))
+            page.reload()
+            expect(
+                page.get_by_text("下架原因：请补充教材来源", exact=True)
+            ).to_have_count(0)
+            page.get_by_role("button", name="撤回投稿", exact=True).click()
+            page.get_by_role("button", name="确认撤回", exact=True).click()
+            expect(
+                page.get_by_role("button", name="撤回投稿", exact=True)
+            ).to_have_count(0)
+            expect(
+                page.get_by_role("link", name="编辑投稿", exact=True)
+            ).to_be_visible()
+            control = browser.new_page()
+            browser_session(control, frontend, admin)
+            control.get_by_role("link", name="进入管理台", exact=True).click()
+            control.get_by_role("link", name="资料管理", exact=True).click()
+            control.get_by_role("link", name="原因修正样本", exact=True).click()
+            expect(
+                control.get_by_text(
+                    "投稿人：" + data(owner.get("/auth/me"))["display_name"], exact=True
+                )
+            ).to_be_visible()
+            expect(
+                control.get_by_role("button", name="上架资料", exact=True)
+            ).to_be_disabled()
+        finally:
+            browser.close()

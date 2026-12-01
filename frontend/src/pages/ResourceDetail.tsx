@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { FileText, Link2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import type { OwnResource, AdminResource } from "../api/generated/api";
+import type { ResourceDetail as PublicResource } from "../api/types";
 import { api, ApiError } from "../api/client";
 import {
   archiveCode,
@@ -12,6 +14,7 @@ import {
   semesterLabels,
 } from "../api/resourcePresentation";
 import { Message } from "../components/ui";
+import { ResourceFeedback } from "../components/Management";
 import ResourceActions from "../components/ResourceActions";
 import { DownloadButton } from "../components/DownloadButton";
 
@@ -20,7 +23,7 @@ export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
   const { hash } = useLocation();
   const attachments = useRef<HTMLElement>(null);
   const [shareFeedback, setShareFeedback] = useState("");
-  const details = useQuery({
+  const details = useQuery<PublicResource | OwnResource | AdminResource>({
     queryKey:
       mode === "admin"
         ? ["admin", "resource", id]
@@ -114,7 +117,13 @@ export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
           <span className="type-label">{item.resource_type.name}</span>
         </div>
       </header>
-      {mode && <ResourceActions key={item.id} mode={mode} item={item} />}
+      {mode && "can_edit" in item && (
+        <>
+          <ResourceFeedback item={item} />
+          {"uploader" in item && <p>投稿人：{item.uploader.display_name}</p>}
+          <ResourceActions key={item.id} mode={mode} item={item} />
+        </>
+      )}
       <dl className="detail-fields">
         {fields.map(([label, value]) => (
           <div key={label}>

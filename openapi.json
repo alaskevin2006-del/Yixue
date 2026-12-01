@@ -1882,7 +1882,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/OwnResourceResponse"
                 }
               }
             }
@@ -2205,7 +2205,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourcePageResponse"
+                  "$ref": "#/components/schemas/OwnResourcePageResponse"
                 }
               }
             }
@@ -2528,7 +2528,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/OwnResourceResponse"
                 }
               }
             }
@@ -2682,7 +2682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/OwnResourceResponse"
                 }
               }
             }
@@ -2848,7 +2848,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/OwnResourceResponse"
                 }
               }
             }
@@ -5399,7 +5399,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourcePageResponse"
+                  "$ref": "#/components/schemas/AdminResourcePageResponse"
                 }
               }
             }
@@ -5720,7 +5720,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/AdminResourceResponse"
                 }
               }
             }
@@ -6044,7 +6044,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/AdminResourceResponse"
                 }
               }
             }
@@ -6198,7 +6198,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/AdminResourceResponse"
                 }
               }
             }
@@ -6364,7 +6364,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/AdminResourceResponse"
                 }
               }
             }
@@ -6530,7 +6530,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceResponse"
+                  "$ref": "#/components/schemas/AdminResourceResponse"
                 }
               }
             }
@@ -10390,6 +10390,253 @@
         "title": "ResourceFields",
         "type": "object"
       },
+      "OwnResource": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "colleges": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Colleges",
+            "type": "array"
+          },
+          "course": {
+            "$ref": "#/components/schemas/Course"
+          },
+          "resource_type": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "grades": {
+            "items": {
+              "enum": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "type": "integer"
+            },
+            "title": "Grades",
+            "type": "array"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "enum": [
+                  "first",
+                  "second"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "file_count": {
+            "title": "File Count",
+            "type": "integer"
+          },
+          "review_status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "safety_status": {
+            "enum": [
+              "checking",
+              "passed",
+              "failed"
+            ],
+            "title": "Safety Status",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "published",
+              "hidden",
+              "withdrawn"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          },
+          "download_count": {
+            "title": "Download Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "visibility_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visibility Reason"
+          },
+          "safety_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Reason"
+          },
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "can_withdraw": {
+            "title": "Can Withdraw",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "colleges",
+          "course",
+          "resource_type",
+          "grades",
+          "semester",
+          "year",
+          "source",
+          "version",
+          "description",
+          "request_id",
+          "files",
+          "file_count",
+          "review_status",
+          "safety_status",
+          "visibility",
+          "download_count",
+          "created_at",
+          "updated_at",
+          "review_reason",
+          "visibility_reason",
+          "safety_reason",
+          "can_edit",
+          "can_withdraw"
+        ],
+        "title": "OwnResource",
+        "type": "object"
+      },
+      "OwnResourceResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": "OK"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OwnResource"
+          }
+        }
+      },
       "ResourceResponse": {
         "type": "object",
         "required": [
@@ -10406,6 +10653,48 @@
           },
           "data": {
             "$ref": "#/components/schemas/Resource"
+          }
+        }
+      },
+      "OwnResourcePageResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": "OK"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "items",
+              "total",
+              "page",
+              "page_size"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OwnResource"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "page_size": {
+                "type": "integer"
+              }
+            }
           }
         }
       },
@@ -11126,6 +11415,317 @@
                 "type": "integer"
               }
             }
+          }
+        }
+      },
+      "Uploader": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "title": "Uploader",
+        "type": "object"
+      },
+      "AdminResource": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "colleges": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Colleges",
+            "type": "array"
+          },
+          "course": {
+            "$ref": "#/components/schemas/Course"
+          },
+          "resource_type": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "grades": {
+            "items": {
+              "enum": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "type": "integer"
+            },
+            "title": "Grades",
+            "type": "array"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "enum": [
+                  "first",
+                  "second"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "file_count": {
+            "title": "File Count",
+            "type": "integer"
+          },
+          "review_status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "safety_status": {
+            "enum": [
+              "checking",
+              "passed",
+              "failed"
+            ],
+            "title": "Safety Status",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "published",
+              "hidden",
+              "withdrawn"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          },
+          "download_count": {
+            "title": "Download Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "visibility_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visibility Reason"
+          },
+          "safety_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Reason"
+          },
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "can_withdraw": {
+            "title": "Can Withdraw",
+            "type": "boolean"
+          },
+          "uploader": {
+            "$ref": "#/components/schemas/Uploader"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "colleges",
+          "course",
+          "resource_type",
+          "grades",
+          "semester",
+          "year",
+          "source",
+          "version",
+          "description",
+          "request_id",
+          "files",
+          "file_count",
+          "review_status",
+          "safety_status",
+          "visibility",
+          "download_count",
+          "created_at",
+          "updated_at",
+          "review_reason",
+          "visibility_reason",
+          "safety_reason",
+          "can_edit",
+          "can_withdraw",
+          "uploader"
+        ],
+        "title": "AdminResource",
+        "type": "object"
+      },
+      "AdminResourcePageResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": "OK"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "items",
+              "total",
+              "page",
+              "page_size"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AdminResource"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "page_size": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "AdminResourceResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "const": "OK"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminResource"
           }
         }
       },

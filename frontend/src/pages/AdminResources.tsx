@@ -188,12 +188,14 @@ function ResourceManager() {
                     {item.colleges.map((college) => college.name).join("、")}
                   </p>
                 </div>
-                <Link
-                  className="button"
-                  to={`/admin/resources/${encodeURIComponent(item.id)}/edit`}
-                >
-                  编辑资料
-                </Link>
+                {item.can_edit && (
+                  <Link
+                    className="button"
+                    to={`/admin/resources/${encodeURIComponent(item.id)}/edit`}
+                  >
+                    编辑资料
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

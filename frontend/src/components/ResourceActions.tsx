@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { ResourceDetail } from "../api/types";
+import type { OwnResource } from "../api/generated/api";
 import { Failure, ResourceState } from "./Management";
 
 export default function ResourceActions({
   item,
   mode,
 }: {
-  item: ResourceDetail;
+  item: OwnResource;
   mode: "own" | "admin";
 }) {
   const queryClient = useQueryClient();
@@ -41,15 +41,17 @@ export default function ResourceActions({
   return (
     <section className="panel management-actions" aria-label="资料操作">
       <ResourceState item={item} />
-      <Link
-        className="button"
-        to={`${mode === "own" ? "/profile/submissions" : "/admin/resources"}/${encodeURIComponent(item.id)}/edit`}
-      >
-        {mode === "own" ? "编辑投稿" : "编辑资料"}
-      </Link>
+      {item.can_edit && (
+        <Link
+          className="button"
+          to={`${mode === "own" ? "/profile/submissions" : "/admin/resources"}/${encodeURIComponent(item.id)}/edit`}
+        >
+          {mode === "own" ? "编辑投稿" : "编辑资料"}
+        </Link>
+      )}
       {mode === "own" ? (
         <>
-          {item.visibility !== "withdrawn" &&
+          {item.can_withdraw &&
             (!confirm ? (
               <button className="button" onClick={() => setConfirm(true)}>
                 撤回投稿
@@ -88,6 +90,9 @@ export default function ResourceActions({
               maxLength={2000}
             />
           </label>
+          <p className="muted">
+            原因将展示给投稿人，请勿填写邮箱、内部路径或异常诊断。
+          </p>
           <div className="management-buttons">
             <button
               className="button"

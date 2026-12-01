@@ -141,6 +141,23 @@ class Resource(BaseModel):
     updated_at: str
 
 
+class OwnResource(Resource):
+    review_reason: Optional[str]
+    visibility_reason: Optional[str]
+    safety_reason: Optional[str]
+    can_edit: bool
+    can_withdraw: bool
+
+
+class Uploader(BaseModel):
+    id: str
+    display_name: str
+
+
+class AdminResource(OwnResource):
+    uploader: Uploader
+
+
 class RequestFields(Input):
     title: str
     description: str
@@ -401,7 +418,15 @@ def install(app):
                 elif short.endswith("/resources/batch"):
                     inp, output = Batch, BatchResult
                 elif "/resources" in short:
-                    output = Resource
+                    output = (
+                        AdminResource
+                        if short.startswith("/admin/")
+                        else (
+                            OwnResource
+                            if short.startswith("/users/me/") or method == "post"
+                            else Resource
+                        )
+                    )
                     is_page = method == "get" and short.endswith("/resources")
                     if method == "post" and short.endswith("/resources"):
                         inp = ResourceFields

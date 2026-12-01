@@ -270,7 +270,16 @@ def dispatch(request, response, body):
                     return ok(
                         d.page(
                             [
-                                d.view(c, x, private=own or management)
+                                d.view(
+                                    c,
+                                    x,
+                                    private=(
+                                        "admin"
+                                        if management
+                                        else "own" if own else False
+                                    ),
+                                    user=user,
+                                )
                                 for x in d.filtered(c, items, q)
                             ],
                             q,
@@ -284,20 +293,36 @@ def dispatch(request, response, body):
                     auth.fail(404, "NOT_FOUND", "资料不存在或不可见")
                 if len(rest) == 1:
                     if method == "GET":
-                        return ok(d.view(c, obj, private=own or management))
+                        return ok(
+                            d.view(
+                                c,
+                                obj,
+                                private=(
+                                    "admin" if management else "own" if own else False
+                                ),
+                                user=user,
+                            )
+                        )
                     if method == "PATCH" and (own or management):
                         return ok(
                             d.view(
                                 c,
                                 d.edit_resource(c, obj, body, user, management),
-                                private=True,
+                                private="admin" if management else "own",
+                                user=user,
                             )
                         )
                 if own and rest[1:] == ["withdraw"] and method == "POST":
-                    obj.update(visibility="withdrawn", updated_at=stamp())
+                    if not d.resource_permissions(obj, user)["can_withdraw"]:
+                        auth.fail(409, "STATE_CONFLICT", "资料已撤回")
+                    obj.update(
+                        visibility="withdrawn",
+                        visibility_reason=None,
+                        updated_at=stamp(),
+                    )
                     put(c, "resource", obj)
                     audit(c, user, "resource.withdraw", obj["id"])
-                    return ok(d.view(c, obj, private=True))
+                    return ok(d.view(c, obj, private="own", user=user))
                 if management and rest[1:] == ["review"] and method == "POST":
                     if body.get("decision") not in ("approved", "rejected"):
                         auth.fail(422, "VALIDATION_ERROR", "审核决定不正确")
@@ -315,7 +340,8 @@ def dispatch(request, response, body):
                                 body,
                                 user,
                             ),
-                            private=True,
+                            private="admin" if management else "own",
+                            user=user,
                         )
                     )
                 if management and rest[1:] == ["visibility"] and method == "PATCH":
@@ -335,7 +361,8 @@ def dispatch(request, response, body):
                                 body,
                                 user,
                             ),
-                            private=True,
+                            private="admin" if management else "own",
+                            user=user,
                         )
                     )
         request_admin = path[:2] == ["admin", "requests"]

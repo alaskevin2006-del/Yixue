@@ -106,9 +106,9 @@ for mode in ["public","own","admin"]:
         req=request(query, {"public":"/api/v1/resources","own":"/api/v1/users/me/resources","admin":"/api/v1/admin/resources"}[mode])
         with core.db() as conn:
             all_items=core.rows(conn,"resource")
-            user={"id":"user","role":"user"}
+            user={"id":"user","role":"admin" if mode=="admin" else "user"}
             visible=all_items if mode=="admin" else [x for x in all_items if (x["owner_id"]=="user" if mode=="own" else domain.visible(x,user))]
-            expected=domain.page([domain.view(conn,x,private=mode!="public") for x in domain.filtered(conn,visible,req.query_params)], req.query_params)
+            expected=domain.page([domain.view(conn,x,private=mode if mode!="public" else False,user=user) for x in domain.filtered(conn,visible,req.query_params)], req.query_params)
         actual=app.dispatch(req, Response(), {})["data"]
         assert actual==expected, (mode,query,[x["id"] for x in actual["items"]],[x["id"] for x in expected["items"]])
 assert app.dispatch(request({"keyword":"STRASSE"}),Response(),{})["data"]["total"]==499

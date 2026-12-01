@@ -287,10 +287,83 @@ export interface ResourcePageResponse {
   data: ResourcePageResponseData;
 }
 
-export interface ResourceResponse {
+export type OwnResourceGradesItem =
+  (typeof OwnResourceGradesItem)[keyof typeof OwnResourceGradesItem];
+
+export const OwnResourceGradesItem = {
+  NUMBER_1: 1,
+  NUMBER_2: 2,
+  NUMBER_3: 3,
+  NUMBER_4: 4,
+} as const;
+
+export type OwnResourceSemester =
+  (typeof OwnResourceSemester)[keyof typeof OwnResourceSemester] | null;
+
+export const OwnResourceSemester = {
+  first: "first",
+  second: "second",
+} as const;
+
+export type OwnResourceReviewStatus =
+  (typeof OwnResourceReviewStatus)[keyof typeof OwnResourceReviewStatus];
+
+export const OwnResourceReviewStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export type OwnResourceSafetyStatus =
+  (typeof OwnResourceSafetyStatus)[keyof typeof OwnResourceSafetyStatus];
+
+export const OwnResourceSafetyStatus = {
+  checking: "checking",
+  passed: "passed",
+  failed: "failed",
+} as const;
+
+export type OwnResourceVisibility =
+  (typeof OwnResourceVisibility)[keyof typeof OwnResourceVisibility];
+
+export const OwnResourceVisibility = {
+  published: "published",
+  hidden: "hidden",
+  withdrawn: "withdrawn",
+} as const;
+
+export interface OwnResource {
+  id: string;
+  title: string;
+  colleges: Category[];
+  course: Course;
+  resource_type: Category;
+  grades: OwnResourceGradesItem[];
+  semester: OwnResourceSemester;
+  year: number | null;
+  source: string | null;
+  version: string | null;
+  description: string | null;
+  request_id: string | null;
+  files: Attachment[];
+  file_count: number;
+  review_status: OwnResourceReviewStatus;
+  safety_status: OwnResourceSafetyStatus;
+  visibility: OwnResourceVisibility;
+  download_count: number;
+  created_at: string;
+  updated_at: string;
+  review_reason: string | null;
+  visibility_reason: string | null;
+  safety_reason: string | null;
+  can_edit: boolean;
+  can_withdraw: boolean;
+}
+
+export interface OwnResourceResponse {
   code: "OK";
   message: string;
-  data: Resource;
+  data: OwnResource;
 }
 
 export type ResourceFieldsGradesItem =
@@ -334,6 +407,25 @@ export interface ResourceFields {
   file_ids: string[];
   request_id?: string | null;
   share_confirmed: true;
+}
+
+export interface ResourceResponse {
+  code: "OK";
+  message: string;
+  data: Resource;
+}
+
+export type OwnResourcePageResponseData = {
+  items: OwnResource[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+export interface OwnResourcePageResponse {
+  code: "OK";
+  message: string;
+  data: OwnResourcePageResponseData;
 }
 
 export type UpdateResourceGradesItem =
@@ -542,6 +634,104 @@ export interface AuditPageResponse {
   code: "OK";
   message: string;
   data: AuditPageResponseData;
+}
+
+export type AdminResourceGradesItem =
+  (typeof AdminResourceGradesItem)[keyof typeof AdminResourceGradesItem];
+
+export const AdminResourceGradesItem = {
+  NUMBER_1: 1,
+  NUMBER_2: 2,
+  NUMBER_3: 3,
+  NUMBER_4: 4,
+} as const;
+
+export type AdminResourceSemester =
+  (typeof AdminResourceSemester)[keyof typeof AdminResourceSemester] | null;
+
+export const AdminResourceSemester = {
+  first: "first",
+  second: "second",
+} as const;
+
+export type AdminResourceReviewStatus =
+  (typeof AdminResourceReviewStatus)[keyof typeof AdminResourceReviewStatus];
+
+export const AdminResourceReviewStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export type AdminResourceSafetyStatus =
+  (typeof AdminResourceSafetyStatus)[keyof typeof AdminResourceSafetyStatus];
+
+export const AdminResourceSafetyStatus = {
+  checking: "checking",
+  passed: "passed",
+  failed: "failed",
+} as const;
+
+export type AdminResourceVisibility =
+  (typeof AdminResourceVisibility)[keyof typeof AdminResourceVisibility];
+
+export const AdminResourceVisibility = {
+  published: "published",
+  hidden: "hidden",
+  withdrawn: "withdrawn",
+} as const;
+
+export interface Uploader {
+  id: string;
+  display_name: string;
+}
+
+export interface AdminResource {
+  id: string;
+  title: string;
+  colleges: Category[];
+  course: Course;
+  resource_type: Category;
+  grades: AdminResourceGradesItem[];
+  semester: AdminResourceSemester;
+  year: number | null;
+  source: string | null;
+  version: string | null;
+  description: string | null;
+  request_id: string | null;
+  files: Attachment[];
+  file_count: number;
+  review_status: AdminResourceReviewStatus;
+  safety_status: AdminResourceSafetyStatus;
+  visibility: AdminResourceVisibility;
+  download_count: number;
+  created_at: string;
+  updated_at: string;
+  review_reason: string | null;
+  visibility_reason: string | null;
+  safety_reason: string | null;
+  can_edit: boolean;
+  can_withdraw: boolean;
+  uploader: Uploader;
+}
+
+export type AdminResourcePageResponseData = {
+  items: AdminResource[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+export interface AdminResourcePageResponse {
+  code: "OK";
+  message: string;
+  data: AdminResourcePageResponseData;
+}
+
+export interface AdminResourceResponse {
+  code: "OK";
+  message: string;
+  data: AdminResource;
 }
 
 export interface Failure {
@@ -1883,8 +2073,8 @@ export const getPostResourcesUrl = () => {
 export const postResources = async (
   resourceFields: ResourceFields,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getPostResourcesUrl(), {
+): Promise<OwnResourceResponse> => {
+  return apiFetch<OwnResourceResponse>(getPostResourcesUrl(), {
     ...options,
     method: "POST",
     headers: getHeaders(
@@ -1952,8 +2142,8 @@ export const getGetUsersMeResourcesUrl = (
 export const getUsersMeResources = async (
   params?: GetUsersMeResourcesParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourcePageResponse> => {
-  return apiFetch<ResourcePageResponse>(getGetUsersMeResourcesUrl(params), {
+): Promise<OwnResourcePageResponse> => {
+  return apiFetch<OwnResourcePageResponse>(getGetUsersMeResourcesUrl(params), {
     ...options,
     method: "GET",
   });
@@ -1969,8 +2159,8 @@ export const getGetUsersMeResourcesByIdUrl = (id: string) => {
 export const getUsersMeResourcesById = async (
   id: string,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getGetUsersMeResourcesByIdUrl(id), {
+): Promise<OwnResourceResponse> => {
+  return apiFetch<OwnResourceResponse>(getGetUsersMeResourcesByIdUrl(id), {
     ...options,
     method: "GET",
   });
@@ -1987,8 +2177,8 @@ export const patchUsersMeResourcesById = async (
   id: string,
   updateResource: UpdateResource,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getPatchUsersMeResourcesByIdUrl(id), {
+): Promise<OwnResourceResponse> => {
+  return apiFetch<OwnResourceResponse>(getPatchUsersMeResourcesByIdUrl(id), {
     ...options,
     method: "PATCH",
     headers: getHeaders(
@@ -2009,8 +2199,8 @@ export const getPostUsersMeResourcesByIdWithdrawUrl = (id: string) => {
 export const postUsersMeResourcesByIdWithdraw = async (
   id: string,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(
+): Promise<OwnResourceResponse> => {
+  return apiFetch<OwnResourceResponse>(
     getPostUsersMeResourcesByIdWithdrawUrl(id),
     {
       ...options,
@@ -2365,8 +2555,8 @@ export const getGetAdminResourcesUrl = (params?: GetAdminResourcesParams) => {
 export const getAdminResources = async (
   params?: GetAdminResourcesParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourcePageResponse> => {
-  return apiFetch<ResourcePageResponse>(getGetAdminResourcesUrl(params), {
+): Promise<AdminResourcePageResponse> => {
+  return apiFetch<AdminResourcePageResponse>(getGetAdminResourcesUrl(params), {
     ...options,
     method: "GET",
   });
@@ -2382,8 +2572,8 @@ export const getPostAdminResourcesUrl = () => {
 export const postAdminResources = async (
   resourceFields: ResourceFields,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getPostAdminResourcesUrl(), {
+): Promise<AdminResourceResponse> => {
+  return apiFetch<AdminResourceResponse>(getPostAdminResourcesUrl(), {
     ...options,
     method: "POST",
     headers: getHeaders(
@@ -2426,8 +2616,8 @@ export const getGetAdminResourcesByIdUrl = (id: string) => {
 export const getAdminResourcesById = async (
   id: string,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getGetAdminResourcesByIdUrl(id), {
+): Promise<AdminResourceResponse> => {
+  return apiFetch<AdminResourceResponse>(getGetAdminResourcesByIdUrl(id), {
     ...options,
     method: "GET",
   });
@@ -2444,8 +2634,8 @@ export const patchAdminResourcesById = async (
   id: string,
   updateResource: UpdateResource,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getPatchAdminResourcesByIdUrl(id), {
+): Promise<AdminResourceResponse> => {
+  return apiFetch<AdminResourceResponse>(getPatchAdminResourcesByIdUrl(id), {
     ...options,
     method: "PATCH",
     headers: getHeaders(
@@ -2467,16 +2657,19 @@ export const postAdminResourcesByIdReview = async (
   id: string,
   review: Review,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(getPostAdminResourcesByIdReviewUrl(id), {
-    ...options,
-    method: "POST",
-    headers: getHeaders(
-      { "Content-Type": "application/json" },
-      options?.headers,
-    ),
-    body: JSON.stringify(review),
-  });
+): Promise<AdminResourceResponse> => {
+  return apiFetch<AdminResourceResponse>(
+    getPostAdminResourcesByIdReviewUrl(id),
+    {
+      ...options,
+      method: "POST",
+      headers: getHeaders(
+        { "Content-Type": "application/json" },
+        options?.headers,
+      ),
+      body: JSON.stringify(review),
+    },
+  );
 };
 
 export const getPatchAdminResourcesByIdVisibilityUrl = (id: string) => {
@@ -2490,8 +2683,8 @@ export const patchAdminResourcesByIdVisibility = async (
   id: string,
   visibility: Visibility,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<ResourceResponse> => {
-  return apiFetch<ResourceResponse>(
+): Promise<AdminResourceResponse> => {
+  return apiFetch<AdminResourceResponse>(
     getPatchAdminResourcesByIdVisibilityUrl(id),
     {
       ...options,

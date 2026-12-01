@@ -54,3 +54,17 @@ export function Failure({ error }: { error: Error | null }) {
     </p>
   ) : null;
 }
+
+export function ResourceFeedback({
+  item,
+}: {
+  item: import("../api/generated/api").OwnResource;
+}) {
+  return (
+    <>
+      {item.review_reason && <p>审核未通过：{item.review_reason}</p>}
+      {item.visibility_reason && <p>下架原因：{item.visibility_reason}</p>}
+      {item.safety_reason && <p>附件检查说明：{item.safety_reason}</p>}
+    </>
+  );
+}

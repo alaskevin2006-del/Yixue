@@ -1,0 +1,102 @@
+....F....                                                                [100%]
+=================================== FAILURES ===================================
+___________ test_management_review_regressions[catalog-unavailable] ____________
+
+server = <conftest.Server object at 0x10b5225e0>
+frontend = 'http://127.0.0.1:52726'
+pdf = b'%PDF-1.3\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<<\n/Producer (pypdf)\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Count 1\n/Kids ...n0000000113 00000 n \n0000000162 00000 n \ntrailer\n<<\n/Size 5\n/Root 3 0 R\n/Info 1 0 R\n>>\nstartxref\n256\n%%EOF\n'
+case = 'catalog-unavailable'
+
+    @pytest.mark.parametrize(
+        "case", ["historical-course", "catalog-unavailable", "history-selection"]
+    )
+    def test_management_review_regressions(server, frontend, pdf, case):
+        admin = server.login("admin@example.test")
+        tax = taxonomy(admin)
+        request = data(
+            admin.post(
+                "/admin/requests",
+                json={
+                    "title": "带分类征集",
+                    "description": "保留历史分类",
+                    "college_ids": [tax[0]["id"]],
+                    "course_id": tax[2]["id"],
+                    "type_id": tax[3]["id"],
+                    "grades": [2],
+                    "semester": "first",
+                    "year": 2026,
+                },
+            ),
+            201,
+        )
+        if case == "historical-course":
+            data(admin.patch("/admin/colleges/" + tax[1]["id"], json={"active": False}))
+        if case == "history-selection":
+            _, file = upload(admin, pdf)
+            for title in ["历史选择甲", "历史选择乙"]:
+                data(
+                    admin.post(
+                        "/admin/resources",
+                        json={**fields(tax, file["file_id"]), "title": title},
+                        headers={"Idempotency-Key": title.encode().hex()},
+                    ),
+                    201,
+                )
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page()
+                # Transport failure injection only: no mocked API response or data.
+                if case == "catalog-unavailable":
+                    page.route("**/api/v1/catalog", lambda route: route.abort())
+                browser_session(page, frontend, admin)
+                page.get_by_role("link", name="进入管理台", exact=True).click()
+                if case == "historical-course":
+                    page.get_by_role("link", name="分类与课程", exact=True).click()
+                    page.get_by_label("分类类别", exact=True).select_option("courses")
+                    page.get_by_role("row").filter(has_text="验证课程").get_by_role(
+                        "button", name="编辑", exact=True
+                    ).click()
+                    expect(
+                        page.get_by_label("所属学院", exact=True).locator("option:checked")
+                    ).to_have_count(2)
+                    assert set(
+                        page.get_by_label("所属学院", exact=True).evaluate(
+                            "select => Array.from(select.selectedOptions, option => option.value)"
+                        )
+                    ) == {tax[0]["id"], tax[1]["id"]}
+                    page.get_by_label("名称", exact=True).fill("保留学院关系的改名")
+                    page.get_by_role("button", name="保存分类", exact=True).click()
+                    expect(page.get_by_role("alert")).to_be_visible()
+                    course = data(admin.get("/admin/courses"))["items"][0]
+                    assert set(course["college_ids"]) == {tax[0]["id"], tax[1]["id"]}
+                elif case == "catalog-unavailable":
+                    page.get_by_role("link", name="征集管理", exact=True).click()
+                    page.get_by_role("row").filter(has_text="带分类征集").get_by_role(
+                        "button", name="编辑", exact=True
+                    ).click()
+                    expect(
+                        page.get_by_role("button", name="保存征集", exact=True)
+                    ).to_be_disabled()
+                    assert data(admin.get("/admin/requests/" + request["id"]))[
+                        "grades"
+                    ] == [2]
+                    expect(
+                        page.get_by_role("button", name="重试分类", exact=True)
+                    ).to_be_enabled()
+                    page.unroute("**/api/v1/catalog")
+                    page.get_by_role("button", name="重试分类", exact=True).click()
+>                   expect(
+                        page.get_by_role("button", name="保存征集", exact=True)
+                    ).to_be_enabled()
+E                   AssertionError: Locator expected to be enabled
+E                   Actual value: None
+E                   Error: element(s) not found
+E                   Call log:
+E                     - Expect "to_be_enabled" with timeout 5000ms
+E                     - waiting for get_by_role("button", name="保存征集", exact=True)
+
+tests/v1/test_management_browser.py:480: AssertionError
+=========================== short test summary info ============================
+FAILED tests/v1/test_management_browser.py::test_management_review_regressions[catalog-unavailable]
+1 failed, 8 passed in 45.20s

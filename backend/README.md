@@ -135,3 +135,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 ## 本地运维增量（2026-12-01）
 
 当前全量80项通过，新增同源HTTPS、停写锁、SQLite+附件清单备份/新目录恢复、真实ClamAV包装器与App上传验收。使用命令、配置、工具来源及限制见 [ops说明](../ops/README.md) 和 [验收报告](../docs/v1-operations-acceptance.md)。运行中的App会拒绝离线备份；停掉所有写入者后还需显式 `--writes-stopped`。不要删除锁或恢复中断标记来绕过保护。
+
+## 本人投稿与管理 UI（2026-12-01）
+
+真实前端现已接入个人中心→我的投稿（详情/编辑/撤回）及管理员资料管理、批量操作与录入、学院/课程/类型管理、征集管理、审计。沿用生成API、真实权限和现有状态规则。验证命令、证据矩阵及本人审核原因字段等现有接口缺口见 [UI验收报告](../docs/v1-management-ui-acceptance.md)。

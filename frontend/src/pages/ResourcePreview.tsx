@@ -7,12 +7,33 @@ import { DownloadButton } from "../components/DownloadButton";
 import { PdfReader } from "../components/PdfReader";
 import { Message } from "../components/ui";
 
-export default function ResourcePreview() {
+export default function ResourcePreview({ mode }: { mode?: "own" | "admin" }) {
   const { id = "", fileId = "" } = useParams();
-  return <Preview key={`${id}/${fileId}`} id={id} fileId={fileId} />;
+  return (
+    <Preview
+      key={`${id}/${fileId}`}
+      id={id}
+      fileId={fileId}
+      base={
+        mode === "own"
+          ? "/profile/submissions"
+          : mode === "admin"
+            ? "/admin/resources"
+            : "/resources"
+      }
+    />
+  );
 }
 
-function Preview({ id, fileId }: { id: string; fileId: string }) {
+function Preview({
+  id,
+  fileId,
+  base,
+}: {
+  id: string;
+  fileId: string;
+  base: string;
+}) {
   const [loadFailed, setLoadFailed] = useState(false);
   const refreshed = useRef(false);
   const {
@@ -86,7 +107,7 @@ function Preview({ id, fileId }: { id: string; fileId: string }) {
 
   return (
     <article className="standard-page preview-page">
-      <Link to={`/resources/${encodeURIComponent(id)}`} className="text-link">
+      <Link to={`${base}/${encodeURIComponent(id)}`} className="text-link">
         返回资料详情
       </Link>
       <div className="preview-header">

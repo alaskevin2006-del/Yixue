@@ -1,5 +1,108 @@
 @import "tailwindcss";
 
+.management-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.management-nav a {
+  color: var(--color-muted);
+  text-decoration: none;
+  padding: 0.4rem 0;
+}
+.management-nav a.active {
+  color: var(--color-seal);
+  border-bottom: 2px solid currentColor;
+}
+.management-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin: 1.5rem 0;
+}
+.management-filters label {
+  display: grid;
+  gap: 0.4rem;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.management-actions {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+.management-actions > .button {
+  justify-self: start;
+}
+.management-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.management-fieldset legend {
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+.management-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.management-table-scroll {
+  overflow-x: auto;
+}
+.management-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.audit-table {
+  min-width: 640px;
+}
+.management-table th,
+.management-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+.management-table th {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+.withdraw-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.withdraw-confirm p {
+  flex-basis: 100%;
+}
+@media (max-width: 600px) {
+  .management-actions {
+    padding: 1rem;
+  }
+  .management-table th,
+  .management-table td {
+    padding: 0.65rem 0.4rem;
+  }
+  .management-table .button {
+    padding: 0.45rem;
+  }
+  .management-nav {
+    gap: 0.75rem;
+  }
+}
+
 @theme {
   --color-seal: #963a1d;
   --color-seal-hover: #b84a27;

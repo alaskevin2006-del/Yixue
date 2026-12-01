@@ -1,0 +1,85 @@
+[
+  {
+    "command": [
+      ".venv/bin/python",
+      "scripts/freeze-openapi.py",
+      "--check"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "exit_code": 0,
+    "seconds": 0.254,
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    }
+  },
+  {
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "node_modules/typescript/bin/tsc",
+      "--noEmit"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "exit_code": 0,
+    "seconds": 1.072,
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    }
+  },
+  {
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "node_modules/eslint/bin/eslint.js",
+      "."
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "exit_code": 0,
+    "seconds": 1.286,
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    }
+  },
+  {
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "scripts/generate-api.mjs",
+      "--check"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "exit_code": 0,
+    "seconds": 0.444,
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    }
+  },
+  {
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "scripts/test-api.mjs"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "exit_code": 0,
+    "seconds": 0.164,
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    }
+  },
+  {
+    "command": [
+      "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "node_modules/vite/bin/vite.js",
+      "build"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend/frontend",
+    "exit_code": 0,
+    "seconds": 1.291,
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    }
+  }
+]

@@ -85,4 +85,69 @@ export const api = {
     ),
   dashboard: (signal?: AbortSignal) =>
     unwrap(contract.getAdminDashboard({ signal })),
+  myResources: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getUsersMeResources(listParams(params), { signal })),
+  myResource: (id: string, signal?: AbortSignal) =>
+    unwrap(
+      contract.getUsersMeResourcesById(encodeURIComponent(id), { signal }),
+    ),
+  editMyResource: (id: string, fields: contract.UpdateResource) =>
+    unwrap(contract.patchUsersMeResourcesById(encodeURIComponent(id), fields)),
+  withdrawResource: (id: string) =>
+    unwrap(contract.postUsersMeResourcesByIdWithdraw(encodeURIComponent(id))),
+  adminResources: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminResources(listParams(params), { signal })),
+  adminResource: (id: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminResourcesById(encodeURIComponent(id), { signal })),
+  editAdminResource: (id: string, fields: contract.UpdateResource) =>
+    unwrap(contract.patchAdminResourcesById(encodeURIComponent(id), fields)),
+  createAdminResource: (fields: contract.ResourceFields, key: string) =>
+    unwrap(
+      contract.postAdminResources(fields, {
+        headers: { "Idempotency-Key": key },
+      }),
+    ),
+  reviewResource: (id: string, fields: contract.Review) =>
+    unwrap(
+      contract.postAdminResourcesByIdReview(encodeURIComponent(id), fields),
+    ),
+  resourceVisibility: (id: string, fields: contract.Visibility) =>
+    unwrap(
+      contract.patchAdminResourcesByIdVisibility(
+        encodeURIComponent(id),
+        fields,
+      ),
+    ),
+  batchResources: (fields: contract.Batch) =>
+    unwrap(contract.postAdminResourcesBatch(fields)),
+  audit: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminAudit(listParams(params), { signal })),
+  adminColleges: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminColleges(listParams(params), { signal })),
+  adminCourses: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminCourses(listParams(params), { signal })),
+  adminTypes: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminResourceTypes(listParams(params), { signal })),
+  createCollege: (fields: contract.CategoryInput) =>
+    unwrap(contract.postAdminColleges(fields)),
+  editCollege: (id: string, fields: contract.UpdateCategory) =>
+    unwrap(contract.patchAdminCollegesById(encodeURIComponent(id), fields)),
+  createType: (fields: contract.CategoryInput) =>
+    unwrap(contract.postAdminResourceTypes(fields)),
+  editType: (id: string, fields: contract.UpdateCategory) =>
+    unwrap(
+      contract.patchAdminResourceTypesById(encodeURIComponent(id), fields),
+    ),
+  createCourse: (fields: contract.CourseInput) =>
+    unwrap(contract.postAdminCourses(fields)),
+  editCourse: (id: string, fields: contract.UpdateCourse) =>
+    unwrap(contract.patchAdminCoursesById(encodeURIComponent(id), fields)),
+  adminRequests: (params: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminRequests(listParams(params), { signal })),
+  adminRequest: (id: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminRequestsById(encodeURIComponent(id), { signal })),
+  createRequest: (fields: contract.RequestFields) =>
+    unwrap(contract.postAdminRequests(fields)),
+  editRequest: (id: string, fields: contract.UpdateRequest) =>
+    unwrap(contract.patchAdminRequestsById(encodeURIComponent(id), fields)),
 };

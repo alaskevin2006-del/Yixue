@@ -12,16 +12,25 @@ import {
   semesterLabels,
 } from "../api/resourcePresentation";
 import { Message } from "../components/ui";
+import ResourceActions from "../components/ResourceActions";
 import { DownloadButton } from "../components/DownloadButton";
 
-export default function ResourceDetail() {
+export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
   const { id = "" } = useParams();
   const { hash } = useLocation();
   const attachments = useRef<HTMLElement>(null);
   const [shareFeedback, setShareFeedback] = useState("");
   const details = useQuery({
-    queryKey: ["resource", id],
-    queryFn: ({ signal }) => api.resource(id, signal),
+    queryKey:
+      mode === "admin"
+        ? ["admin", "resource", id]
+        : [mode === "own" ? "my-resource" : "resource", id],
+    queryFn: ({ signal }) =>
+      mode === "own"
+        ? api.myResource(id, signal)
+        : mode === "admin"
+          ? api.adminResource(id, signal)
+          : api.resource(id, signal),
   });
   const found = details.isSuccess;
   useEffect(() => {
@@ -37,7 +46,7 @@ export default function ResourceDetail() {
       details.error instanceof ApiError && details.error.status === 404;
     return (
       <Message
-        title={missing ? "资料不存在或当前无法访问" : "资料详情加载失败"}
+        title={missing ? "资料不存在或当前无法访问" : details.error.message}
         action={
           missing ? (
             <Link className="button" to="/resources">
@@ -54,7 +63,15 @@ export default function ResourceDetail() {
   }
 
   const item = details.data;
-  const path = resourcePath(item.id);
+  const base =
+    mode === "own"
+      ? "/profile/submissions"
+      : mode === "admin"
+        ? "/admin/resources"
+        : "/resources";
+  const path = mode
+    ? `${base}/${encodeURIComponent(item.id)}`
+    : resourcePath(item.id);
   const shareLink = resourceShareUrl(item.id);
   const fields = [
     ["课程", item.course.name],
@@ -83,8 +100,12 @@ export default function ResourceDetail() {
 
   return (
     <article className="standard-page detail-page">
-      <Link to="/resources" className="text-link">
-        返回资料索引
+      <Link to={base} className="text-link">
+        {mode === "own"
+          ? "返回我的投稿"
+          : mode === "admin"
+            ? "返回资料管理"
+            : "返回资料索引"}
       </Link>
       <header className="editorial-header detail-heading">
         <h1>{item.title}</h1>
@@ -93,6 +114,7 @@ export default function ResourceDetail() {
           <span className="type-label">{item.resource_type.name}</span>
         </div>
       </header>
+      {mode && <ResourceActions key={item.id} mode={mode} item={item} />}
       <dl className="detail-fields">
         {fields.map(([label, value]) => (
           <div key={label}>
@@ -131,7 +153,8 @@ export default function ResourceDetail() {
                     在线阅读
                   </Link>
                 )}
-                {file.download_supported === false ? (
+                {"download_supported" in file &&
+                file.download_supported === false ? (
                   <span className="muted">附件暂不可用</span>
                 ) : (
                   <DownloadButton resourceId={item.id} fileId={file.id} />
@@ -141,31 +164,33 @@ export default function ResourceDetail() {
           ))}
         </ul>
       </section>
-      <section className="detail-section" aria-labelledby="share-heading">
-        <h2 id="share-heading">逸学链接</h2>
-        <div className="share-row">
-          <input
-            className="field"
-            aria-label="逸学站内分享链接"
-            readOnly
-            value={shareLink}
-            onFocus={(event) => event.target.select()}
-          />
-          <button
-            type="button"
-            className="button"
-            onClick={() => void copyLink()}
-          >
-            <Link2 size={17} />
-            复制链接
-          </button>
-        </div>
-        {shareFeedback && (
-          <p role="status" className="muted">
-            {shareFeedback}
-          </p>
-        )}
-      </section>
+      {item.visibility === "published" && (
+        <section className="detail-section" aria-labelledby="share-heading">
+          <h2 id="share-heading">逸学链接</h2>
+          <div className="share-row">
+            <input
+              className="field"
+              aria-label="逸学站内分享链接"
+              readOnly
+              value={shareLink}
+              onFocus={(event) => event.target.select()}
+            />
+            <button
+              type="button"
+              className="button"
+              onClick={() => void copyLink()}
+            >
+              <Link2 size={17} />
+              复制链接
+            </button>
+          </div>
+          {shareFeedback && (
+            <p role="status" className="muted">
+              {shareFeedback}
+            </p>
+          )}
+        </section>
+      )}
     </article>
   );
 }

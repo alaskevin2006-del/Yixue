@@ -124,6 +124,20 @@ export function AdminLayout() {
           </Link>
         </div>
       </header>
+      <nav className="management-nav app-container" aria-label="管理导航">
+        {[
+          ["/admin", "工作台"],
+          ["/admin/resources", "资料管理"],
+          ["/admin/resources/import", "批量录入"],
+          ["/admin/categories", "分类与课程"],
+          ["/admin/requests", "征集管理"],
+          ["/admin/audit", "操作审计"],
+        ].map(([to, label]) => (
+          <NavLink key={to} to={to} end>
+            {label}
+          </NavLink>
+        ))}
+      </nav>
       <main className="app-container">
         <Outlet />
       </main>
@@ -155,6 +169,9 @@ export function Profile() {
           <h2>{session.data?.display_name}</h2>
           <p className="muted">{session.data?.email}</p>
         </div>
+        <Link to="/profile/submissions" className="button">
+          我的投稿
+        </Link>
         {session.data?.role === "admin" && (
           <Link to="/admin" className="button">
             进入管理台

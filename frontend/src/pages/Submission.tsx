@@ -1,7 +1,8 @@
+import { refreshManagement } from "../api/management";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { catalogQuery, requestDetailsQuery } from "../api/queries";
 import { formatFileSize, resourcePath } from "../api/resourcePresentation";
@@ -12,6 +13,7 @@ import type {
   RequestItem,
   Semester,
   UploadConfig,
+  ResourceDetail,
 } from "../api/types";
 import { uploadAttachment } from "../api/upload";
 import { Message } from "../components/ui";
@@ -34,7 +36,17 @@ const statuses = {
   failed: "上传失败",
 };
 
-export default function Submission() {
+export default function Submission({ mode }: { mode?: "own" | "admin" }) {
+  const { id = "" } = useParams();
+  const existing = useQuery({
+    queryKey:
+      mode === "admin" ? ["admin", "resource", id] : ["my-resource", id],
+    queryFn: ({ signal }) =>
+      mode === "admin"
+        ? api.adminResource(id, signal)
+        : api.myResource(id, signal),
+    enabled: Boolean(mode && id),
+  });
   const [params] = useSearchParams();
   const requestId = params.get("request_id") ?? "";
   const catalog = useQuery(catalogQuery);
@@ -48,13 +60,33 @@ export default function Submission() {
     <section className="standard-page submission-page">
       <header className="editorial-header">
         <div>
-          <h1>投稿学习资料</h1>
+          <h1>{mode ? "编辑资料" : "投稿学习资料"}</h1>
           <p>
-            一份资料可添加多个附件。通过安全检查后，资料将向已登录的同学公开。
+            {mode === "own"
+              ? "修改后重新进入待审核；隐藏或撤回状态不会改变。"
+              : mode === "admin"
+                ? "修改编目与附件，保留当前审核和展示状态。"
+                : "一份资料可添加多个附件。通过安全检查后，资料将向已登录的同学公开。"}
           </p>
         </div>
       </header>
-      {catalog.isError || config.isError ? (
+      {mode && existing.isError ? (
+        <Message
+          title={existing.error.message}
+          action={
+            <Link
+              className="button"
+              to={
+                mode === "admin" ? "/admin/resources" : "/profile/submissions"
+              }
+            >
+              返回列表
+            </Link>
+          }
+        />
+      ) : mode && !existing.data ? (
+        <Message title="正在加载资料…" busy />
+      ) : catalog.isError || config.isError ? (
         <Message
           title="投稿配置加载失败。"
           action={
@@ -82,10 +114,12 @@ export default function Submission() {
         <Message title="正在加载投稿表单…" busy />
       ) : (
         <SubmissionForm
-          key={requestId}
+          key={mode ? id : requestId}
           catalog={catalog.data}
           config={config.data}
           requestItem={gathering.data}
+          initial={mode ? existing.data : undefined}
+          mode={mode}
         />
       )}
     </section>
@@ -96,18 +130,27 @@ function SubmissionForm({
   catalog,
   config,
   requestItem,
+  initial,
+  mode,
 }: {
   catalog: Catalog;
   config: UploadConfig;
   requestItem?: RequestItem;
+  initial?: ResourceDetail;
+  mode?: "own" | "admin";
 }) {
   const queryClient = useQueryClient();
-  const [linked, setLinked] = useState(Boolean(requestItem));
-  const [colleges, setColleges] = useState(
-    requestItem?.colleges.map((item) => item.id) ?? [],
+  const [linked, setLinked] = useState(
+    Boolean(initial?.request_id || requestItem),
   );
-  const [courseId, setCourseId] = useState(requestItem?.course?.id ?? "");
+  const [colleges, setColleges] = useState(
+    (initial ?? requestItem)?.colleges.map((item) => item.id) ?? [],
+  );
+  const [courseId, setCourseId] = useState(
+    (initial ?? requestItem)?.course?.id ?? "",
+  );
   const [courseKeyword, setCourseKeyword] = useState("");
+  const [retained, setRetained] = useState(initial?.files ?? []);
   const [files, setFiles] = useState<QueueItem[]>([]);
   const [notice, setNotice] = useState("");
   const transfers = useRef(new Map<string, AbortController>());
@@ -129,11 +172,13 @@ function SubmissionForm({
   });
   const submit = useMutation({
     mutationFn: (input: { fields: CreateResource; key: string }) =>
-      api.createResource(input.fields, input.key),
-    onSuccess: (resource) => {
-      queryClient.setQueryData(["resource", resource.id], resource);
-      for (const key of ["resources", "requests", "request", "admin"])
-        void queryClient.invalidateQueries({ queryKey: [key] });
+      initial
+        ? mode === "admin"
+          ? api.editAdminResource(initial.id, input.fields)
+          : api.editMyResource(initial.id, input.fields)
+        : api.createResource(input.fields, input.key),
+    onSuccess: async () => {
+      await refreshManagement(queryClient);
     },
   });
 
@@ -199,7 +244,10 @@ function SubmissionForm({
         rejected.push(`${file.name} 的格式不支持`);
       else if (!file.size || file.size > config.max_file_size_bytes)
         rejected.push(`${file.name} 为空或超过大小限制`);
-      else if (files.length + accepted.length >= config.max_attachments)
+      else if (
+        retained.length + files.length + accepted.length >=
+        config.max_attachments
+      )
         rejected.push(`${file.name} 超出附件数量限制`);
       else if (
         ![...files, ...accepted].some(
@@ -240,11 +288,29 @@ function SubmissionForm({
   }
 
   const validFiles =
-    files.length > 0 &&
+    retained.length + files.length > 0 &&
     files.every((item) => item.status === "ready" && item.fileId);
-  const closed = linked && requestItem?.status !== "open";
+  const closed = !initial && linked && requestItem?.status !== "open";
+  const needsConfirmation =
+    !initial || files.length > 0 || retained.length !== initial.files.length;
+  const collegeChoices = [
+    ...catalog.colleges,
+    ...(initial?.colleges.filter(
+      (item) => !catalog.colleges.some((choice) => choice.id === item.id),
+    ) ?? []),
+  ];
+  const typeChoices = [
+    ...catalog.resource_types,
+    ...(initial &&
+    !catalog.resource_types.some(
+      (choice) => choice.id === initial.resource_type.id,
+    )
+      ? [initial.resource_type]
+      : []),
+  ];
   const courseOptions = courses.data?.items ?? [];
-  const selectedCourse = currentCourse.data ?? requestItem?.course;
+  const selectedCourse =
+    currentCourse.data ?? initial?.course ?? requestItem?.course;
   const offeredCourses =
     selectedCourse?.id === courseId &&
     !courseOptions.some((item) => item.id === courseId)
@@ -255,14 +321,26 @@ function SubmissionForm({
     return (
       <div className="panel success-panel" role="status">
         <h2>
-          {submit.data.visibility === "published"
-            ? submit.data.review_status === "pending"
-              ? "已发布，待审核"
-              : "投稿已发布"
-            : "投稿已提交"}
+          {initial
+            ? mode === "own"
+              ? "修改已保存，已重新提交审核"
+              : "修改已保存"
+            : submit.data.visibility === "published"
+              ? submit.data.review_status === "pending"
+                ? "已发布，待审核"
+                : "投稿已发布"
+              : "投稿已提交"}
         </h2>
         <p>{submit.data.title}</p>
-        {submit.data.visibility === "published" && (
+        {initial && (
+          <Link
+            className="button primary"
+            to={`${mode === "admin" ? "/admin/resources" : "/profile/submissions"}/${encodeURIComponent(initial.id)}`}
+          >
+            {mode === "own" ? "查看投稿" : "查看资料"}
+          </Link>
+        )}
+        {!initial && submit.data.visibility === "published" && (
           <Link className="button primary" to={resourcePath(submit.data.id)}>
             查看资料
           </Link>
@@ -290,7 +368,7 @@ function SubmissionForm({
           !colleges.length ||
           !courseId ||
           !value("title") ||
-          !data.has("confirmed")
+          (needsConfirmation && !data.has("confirmed"))
         ) {
           setNotice("请填写标题、选择学院和课程，并确认分享权限。");
           return;
@@ -307,8 +385,13 @@ function SubmissionForm({
           source: value("source") || null,
           version: value("version") || null,
           description: value("description") || null,
-          file_ids: files.map((item) => item.fileId!),
-          request_id: linked ? (requestItem?.id ?? null) : null,
+          file_ids: [
+            ...retained.map((item) => item.id),
+            ...files.map((item) => item.fileId!),
+          ],
+          request_id: linked
+            ? (initial?.request_id ?? requestItem?.id ?? null)
+            : null,
           share_confirmed: true,
         };
         const fingerprint = JSON.stringify(fields);
@@ -317,6 +400,19 @@ function SubmissionForm({
         submit.mutate({ fields, key: requestKey.current.key });
       }}
     >
+      {linked && initial?.request_id && (
+        <div className="request-banner">
+          <p>已关联征集，保存时保留关联。</p>
+          <button
+            className="text-link"
+            type="button"
+            disabled={submit.isPending}
+            onClick={() => setLinked(false)}
+          >
+            取消关联
+          </button>
+        </div>
+      )}
       {linked && requestItem && (
         <div className="request-banner">
           <p>
@@ -351,6 +447,7 @@ function SubmissionForm({
               资料标题
               <input
                 name="title"
+                defaultValue={initial?.title}
                 className="field"
                 required
                 maxLength={200}
@@ -359,7 +456,7 @@ function SubmissionForm({
             </label>
             <fieldset className="check-group full-field submission-colleges">
               <legend>适用学院（至少一项）</legend>
-              {catalog.colleges.map((college) => (
+              {collegeChoices.map((college) => (
                 <label key={college.id}>
                   <input
                     type="checkbox"
@@ -412,13 +509,14 @@ function SubmissionForm({
             <label className="form-field">
               资料类型
               <select
+                aria-label="资料类型"
                 name="type"
                 className="field"
                 required
-                defaultValue={requestItem?.resource_type?.id ?? ""}
+                defaultValue={(initial ?? requestItem)?.resource_type?.id ?? ""}
               >
                 <option value="">选择资料类型</option>
-                {catalog.resource_types.map((type) => (
+                {typeChoices.map((type) => (
                   <option key={type.id} value={type.id}>
                     {type.name}
                   </option>
@@ -434,7 +532,9 @@ function SubmissionForm({
                       type="checkbox"
                       name="grades"
                       value={grade.value}
-                      defaultChecked={requestItem?.grades.includes(grade.value)}
+                      defaultChecked={(initial ?? requestItem)?.grades.includes(
+                        grade.value,
+                      )}
                     />
                     {grade.label}
                   </label>
@@ -443,9 +543,10 @@ function SubmissionForm({
               <label className="form-field">
                 学期
                 <select
+                  aria-label="学期"
                   name="semester"
                   className="field"
-                  defaultValue={requestItem?.semester ?? ""}
+                  defaultValue={(initial ?? requestItem)?.semester ?? ""}
                 >
                   <option value="">未标注</option>
                   {catalog.semesters.map((term) => (
@@ -464,21 +565,35 @@ function SubmissionForm({
                   inputMode="numeric"
                   pattern="[0-9]{4}"
                   maxLength={4}
-                  defaultValue={requestItem?.year ?? ""}
+                  defaultValue={(initial ?? requestItem)?.year ?? ""}
                 />
               </label>
             </div>
             <label className="form-field">
               来源
-              <input name="source" className="field" />
+              <input
+                name="source"
+                className="field"
+                defaultValue={initial?.source ?? ""}
+              />
             </label>
             <label className="form-field">
               版本
-              <input name="version" className="field" />
+              <input
+                name="version"
+                className="field"
+                defaultValue={initial?.version ?? ""}
+              />
             </label>
             <label className="form-field full-field">
               资料说明
-              <textarea name="description" className="field" rows={3} />
+              <textarea
+                aria-label="资料说明"
+                name="description"
+                className="field"
+                rows={3}
+                defaultValue={initial?.description ?? ""}
+              />
             </label>
           </div>
         </section>
@@ -489,7 +604,7 @@ function SubmissionForm({
           <div className="section-header">
             <h2 id="submission-files">附件队列</h2>
             <span className="archive-mono muted">
-              {files.length} / {config.max_attachments}
+              {retained.length + files.length} / {config.max_attachments}
             </span>
           </div>
           <p className="attachment-limits muted">
@@ -521,6 +636,32 @@ function SubmissionForm({
               }}
             />
           </label>
+          {retained.length > 0 && (
+            <ul className="upload-queue" aria-label="已有附件">
+              {retained.map((file) => (
+                <li key={file.id}>
+                  <div className="file-info">
+                    <span>{file.filename}</span>
+                    <span className="muted">
+                      {formatFileSize(file.size_bytes)} · 已有附件
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="button"
+                    aria-label={`移除 ${file.filename}`}
+                    onClick={() =>
+                      setRetained((list) =>
+                        list.filter((item) => item.id !== file.id),
+                      )
+                    }
+                  >
+                    移除
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {files.length > 0 && (
             <ul className="upload-queue" aria-label="附件上传列表">
               {files.map((item) => (
@@ -579,7 +720,11 @@ function SubmissionForm({
             </ul>
           )}
           <label className="confirm-sharing">
-            <input type="checkbox" name="confirmed" required />
+            <input
+              type="checkbox"
+              name="confirmed"
+              required={needsConfirmation}
+            />
             我确认有权分享这些资料，并同意向已登录用户公开。
           </label>
           {notice && (
@@ -600,7 +745,11 @@ function SubmissionForm({
             className="button primary"
             disabled={!validFiles || closed || submit.isPending}
           >
-            {submit.isPending ? "正在提交…" : "提交并发布档案"}
+            {submit.isPending
+              ? "正在提交…"
+              : initial
+                ? "保存修改"
+                : "提交并发布档案"}
           </button>
           <p className="submission-share-hint muted">
             附件通过检查后，发布资料时会生成站内分享链接。

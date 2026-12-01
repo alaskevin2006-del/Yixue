@@ -1,0 +1,16 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q"
+  ],
+  "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "YIXUE_NODE": "/Users/s18859psp/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "exit_code": 0,
+  "seconds": 156.998,
+  "note": "Existing suite smoke only; preserved historical local-load.json. No new load benchmark."
+}

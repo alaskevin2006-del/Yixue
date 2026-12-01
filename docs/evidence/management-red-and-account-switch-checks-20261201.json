@@ -1,0 +1,90 @@
+[
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/v1/test_management_browser.py",
+      "-q"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 1,
+    "log": "management-entry-red-20261201.txt",
+    "summary": "3 failed in 29.04s"
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/v1/test_management_browser.py",
+      "-q",
+      "-k",
+      "review_regressions"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 1,
+    "log": "management-review-red-20261201.txt",
+    "summary": "3 failed, 3 deselected in 20.47s"
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/v1/test_management_browser.py",
+      "-q",
+      "-k",
+      "catalog-unavailable"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 1,
+    "log": "management-catalog-retry-red-20261201.txt",
+    "summary": "1 failed, 6 deselected in 6.75s"
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/v1/test_management_browser.py",
+      "-q",
+      "-k",
+      "import_retries"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 1,
+    "log": "management-import-fields-red-20261201.txt",
+    "summary": "1 failed, 8 deselected in 9.80s"
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/v1/test_management_browser.py",
+      "-q",
+      "-k",
+      "same_tab_real"
+    ],
+    "cwd": "/Users/s18859psp/Documents/ChatGPT/yixue/Yixue-v1-backend",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "log": "management-account-switch-20261201.txt",
+    "summary": "1 passed, 9 deselected in 4.13s"
+  }
+]

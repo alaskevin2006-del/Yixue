@@ -28,6 +28,16 @@ const Register = lazy(() => import("./pages/Register"));
 const Resources = lazy(() => import("./pages/Resources"));
 const ResourceDetail = lazy(() => import("./pages/ResourceDetail"));
 const ResourcePreview = lazy(() => import("./pages/ResourcePreview"));
+const MySubmissions = lazy(() => import("./pages/MySubmissions"));
+const AdminResources = lazy(() => import("./pages/AdminResources"));
+const AdminAudit = lazy(() =>
+  import("./pages/AdminResources").then((module) => ({
+    default: module.AdminAudit,
+  })),
+);
+const AdminCategories = lazy(() => import("./pages/AdminCategories"));
+const AdminRequests = lazy(() => import("./pages/AdminRequests"));
+const AdminImport = lazy(() => import("./pages/AdminImport"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Requests = lazy(() => import("./pages/Requests"));
 const RequestDetails = lazy(() =>
@@ -84,6 +94,19 @@ const router = createBrowserRouter([
                 element: <ResourcePreview />,
               },
               { path: "profile", element: <Profile /> },
+              { path: "profile/submissions", element: <MySubmissions /> },
+              {
+                path: "profile/submissions/:id",
+                element: <ResourceDetail mode="own" />,
+              },
+              {
+                path: "profile/submissions/:id/edit",
+                element: <Submission mode="own" />,
+              },
+              {
+                path: "profile/submissions/:id/preview/:fileId",
+                element: <ResourcePreview mode="own" />,
+              },
               { path: "requests", element: <Requests /> },
               { path: "requests/:id", element: <RequestDetails /> },
               { path: "upload", element: <Submission /> },
@@ -110,7 +133,26 @@ const router = createBrowserRouter([
           {
             path: "admin",
             element: <AdminLayout />,
-            children: [{ index: true, element: <Admin /> }],
+            children: [
+              { index: true, element: <Admin /> },
+              { path: "resources", element: <AdminResources /> },
+              { path: "resources/import", element: <AdminImport /> },
+              {
+                path: "resources/:id",
+                element: <ResourceDetail mode="admin" />,
+              },
+              {
+                path: "resources/:id/edit",
+                element: <Submission mode="admin" />,
+              },
+              {
+                path: "resources/:id/preview/:fileId",
+                element: <ResourcePreview mode="admin" />,
+              },
+              { path: "categories", element: <AdminCategories /> },
+              { path: "requests", element: <AdminRequests /> },
+              { path: "audit", element: <AdminAudit /> },
+            ],
           },
         ],
       },

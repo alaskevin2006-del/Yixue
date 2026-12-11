@@ -1,0 +1,20 @@
+* text=auto
+
+# Enforce LF on scripts, source code, and deployment templates so Linux containers never hit CRLF shebang errors.
+*.py text eol=lf
+*.sh text eol=lf
+ops/* text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+Dockerfile* text eol=lf
+Caddyfile* text eol=lf
+*.env.example text eol=lf

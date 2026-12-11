@@ -1,6 +1,7 @@
 """Private local storage. Transport completion is never trusted without inspection."""
 
 import io
+import logging
 import os
 import re
 import time
@@ -17,6 +18,12 @@ from fastapi.responses import StreamingResponse
 from .core import *
 from .auth import fail
 from .domain import required, visible
+
+LOGGER = logging.getLogger("yixue.files")
+
+
+class ScannerUnavailableError(RuntimeError):
+    """Raised when the external scanner fails to run, times out, or returns an operational error."""
 
 TYPES = {
     ".pdf": "application/pdf",
@@ -157,9 +164,16 @@ def inspect_file(path, obj):
     scanner = os.environ.get("YIXUE_SCANNER")
     if scanner:
         # Executable path only: no shell interpolation or user-supplied arguments.
-        result = subprocess.run([scanner, str(path)], capture_output=True, timeout=30)
-        if result.returncode:
+        try:
+            result = subprocess.run([scanner, str(path)], capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired as exc:
+            raise ScannerUnavailableError("scanner_timeout") from exc
+        except OSError as exc:
+            raise ScannerUnavailableError(f"scanner_os_error:{type(exc).__name__}") from exc
+        if result.returncode == 1:
             raise ValueError("安全扫描未通过")
+        if result.returncode != 0:
+            raise ScannerUnavailableError(f"scanner_exit_{result.returncode}")
 
 
 def inspect_archive(content, extension, depth=0):
@@ -275,10 +289,30 @@ def complete(c, obj):
     path = FILES / obj["id"]
     if not obj["received"] or not path.is_file():
         fail(409, "UPLOAD_NOT_READY", "文件尚未完整传输")
+    started = time.monotonic()
     try:
         inspect_file(path, obj)
         obj.update(status="ready", file_id=obj["id"])
-    except Exception:
+    except ScannerUnavailableError as exc:
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        LOGGER.warning(
+            "upload_inspect_failed upload_id=%s category=scanner_unavailable detail=%s elapsed_ms=%d",
+            obj["id"],
+            str(exc),
+            elapsed_ms,
+        )
+        obj.update(
+            status="failed",
+            reason="文件安全扫描服务暂不可用，请稍后重试",
+        )
+    except Exception as exc:
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        LOGGER.warning(
+            "upload_inspect_failed upload_id=%s category=content_rejected exc=%s elapsed_ms=%d",
+            obj["id"],
+            type(exc).__name__,
+            elapsed_ms,
+        )
         obj.update(
             status="failed",
             reason="文件内容检查未通过，可能格式损坏、含活动内容或与声明不符",

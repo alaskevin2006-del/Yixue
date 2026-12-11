@@ -161,7 +161,7 @@ export default function AdminRequests() {
       )}
       {result.data && (
         <>
-          <div className="management-table-scroll">
+          <div className="panel archive-panel management-table-scroll">
             <table className="management-table">
               <thead>
                 <tr>

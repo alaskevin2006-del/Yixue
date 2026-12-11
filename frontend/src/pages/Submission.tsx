@@ -418,9 +418,13 @@ function SubmissionForm({
       {linked && requestItem && (
         <div className="request-banner">
           <p>
-            <span className="archive-code">
-              {requestItem.archive_code || requestItem.id}
-            </span>{" "}
+            {requestItem.archive_code?.trim() && (
+              <>
+                <span className="archive-code">
+                  {requestItem.archive_code.trim()}
+                </span>{" "}
+              </>
+            )}
             {closed ? "此征集已结束" : `正在响应征集 · ${requestItem.title}`}
           </p>
           <button

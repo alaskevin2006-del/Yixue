@@ -66,6 +66,7 @@ export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
   }
 
   const item = details.data;
+  const code = archiveCode(item);
   const base =
     mode === "own"
       ? "/profile/submissions"
@@ -113,7 +114,7 @@ export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
       <header className="editorial-header detail-heading">
         <h1>{item.title}</h1>
         <div className="archive-title-line">
-          <span className="archive-code">{archiveCode(item)}</span>
+          {code && <span className="archive-code">{code}</span>}
           <span className="type-label">{item.resource_type.name}</span>
         </div>
       </header>

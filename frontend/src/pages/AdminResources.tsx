@@ -158,48 +158,53 @@ function ResourceManager() {
       )}
       {results.data && (
         <>
-          <ul className="resource-list">
-            {results.data.items.map((item) => (
-              <li key={item.id} className="resource-row">
-                <input
-                  type="checkbox"
-                  aria-label={`选择 ${item.title}`}
-                  checked={selected.includes(item.id)}
-                  disabled={batch.isPending}
-                  onChange={(event) =>
-                    setSelected((ids) =>
-                      event.target.checked
-                        ? [...ids, item.id]
-                        : ids.filter((id) => id !== item.id),
-                    )
-                  }
-                />
-                <div className="resource-text">
-                  <h2 className="resource-title">
-                    <Link
-                      to={`/admin/resources/${encodeURIComponent(item.id)}`}
-                    >
-                      {item.title}
-                    </Link>
-                  </h2>
-                  <ResourceState item={item} />
-                  <p className="muted">
-                    {item.course.name} ·{" "}
-                    {item.colleges.map((college) => college.name).join("、")}
-                  </p>
-                </div>
-                {item.can_edit && (
-                  <Link
-                    className="button"
-                    to={`/admin/resources/${encodeURIComponent(item.id)}/edit`}
-                  >
-                    编辑资料
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-          {!results.data.total && <Message title="暂无符合条件的资料" />}
+          <div className="panel archive-panel">
+            {results.data.items.length > 0 ? (
+              <ul className="resource-list admin-resource-list">
+                {results.data.items.map((item) => (
+                  <li key={item.id} className="resource-row">
+                    <input
+                      type="checkbox"
+                      aria-label={`选择 ${item.title}`}
+                      checked={selected.includes(item.id)}
+                      disabled={batch.isPending}
+                      onChange={(event) =>
+                        setSelected((ids) =>
+                          event.target.checked
+                            ? [...ids, item.id]
+                            : ids.filter((id) => id !== item.id),
+                        )
+                      }
+                    />
+                    <div className="resource-text">
+                      <h2 className="resource-title">
+                        <Link
+                          to={`/admin/resources/${encodeURIComponent(item.id)}`}
+                        >
+                          {item.title}
+                        </Link>
+                      </h2>
+                      <ResourceState item={item} />
+                      <p className="muted">
+                        {item.course.name} ·{" "}
+                        {item.colleges.map((college) => college.name).join("、")}
+                      </p>
+                    </div>
+                    {item.can_edit && (
+                      <Link
+                        className="button"
+                        to={`/admin/resources/${encodeURIComponent(item.id)}/edit`}
+                      >
+                        编辑资料
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Message title="暂无符合条件的资料" />
+            )}
+          </div>
           <PageControls
             page={page}
             total={results.data.total}
@@ -324,7 +329,7 @@ export function AdminAudit() {
       )}
       {result.data && (
         <>
-          <div className="management-table-scroll">
+          <div className="panel archive-panel management-table-scroll">
             <table className="management-table audit-table">
               <thead>
                 <tr>

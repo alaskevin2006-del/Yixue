@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { catalogQuery, requestsQuery, resourcesQuery } from "../api/queries";
 import bookIllustration from "../assets/home-book.svg";
-import { Message, ResourceList, SearchBox } from "../components/ui";
+import { HeaderArcs, Message, ResourceList, SearchBox } from "../components/ui";
 
 const quickSearches = ["数据结构", "操作系统", "计算机网络", "概率统计"];
 const collegeCodes: Record<string, string> = {
@@ -38,6 +38,7 @@ export default function Home() {
   return (
     <div className="home-page">
       <section className="home-search" aria-labelledby="home-search-heading">
+        <HeaderArcs className="home-search-arcs" />
         <div className="home-search-content">
           <h1 id="home-search-heading">查找学习资料</h1>
           <p>
@@ -92,8 +93,11 @@ export default function Home() {
         )}
         <ul className="college-grid">
           <li>
-            <Link to="/resources" className="college-link">
+            <Link to="/resources" className="college-link college-link-all">
               <div className="college-label">
+                <span className="college-code college-code-all" aria-hidden="true">
+                  ALL
+                </span>
                 <span className="college-title">全部资料</span>
               </div>
               <div className="college-meta">
@@ -117,7 +121,7 @@ export default function Home() {
                 >
                   <div className="college-label">
                     {code && (
-                      <span className="archive-code" aria-hidden="true">
+                      <span className="college-code" aria-hidden="true">
                         {code}
                       </span>
                     )}
@@ -194,43 +198,48 @@ export default function Home() {
             {open.data &&
               (open.data.items.length ? (
                 <ul className="home-request-list">
-                  {open.data.items.map((item) => (
-                    <li key={item.id}>
-                      <div className="home-request-heading">
-                        <span
-                          className="archive-code"
-                          title={item.archive_code || item.id}
-                        >
-                          {item.archive_code || item.id}
-                        </span>
-                        <span className="type-label request-badge-open">
-                          征集中
-                        </span>
-                      </div>
-                      <h3 className="resource-title">
-                        <Link to={`/requests/${encodeURIComponent(item.id)}`}>
-                          {item.title}
-                        </Link>
-                      </h3>
-                      <div className="home-request-footer">
-                        <p className="resource-meta">
-                          {[
-                            item.colleges.map(({ name }) => name).join("、"),
-                            item.course?.name,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                        <Link
-                          className="text-link"
-                          to={`/upload?${new URLSearchParams({ request_id: item.id })}`}
-                          aria-label={`响应投稿：${item.title}`}
-                        >
-                          响应投稿
-                        </Link>
-                      </div>
-                    </li>
-                  ))}
+                  {open.data.items.map((item) => {
+                    const requestCode = item.archive_code?.trim() || "";
+                    return (
+                      <li key={item.id}>
+                        <div className="home-request-heading">
+                          {requestCode && (
+                            <span
+                              className="archive-code"
+                              title={requestCode}
+                            >
+                              {requestCode}
+                            </span>
+                          )}
+                          <span className="type-label request-badge-open">
+                            征集中
+                          </span>
+                        </div>
+                        <h3 className="resource-title">
+                          <Link to={`/requests/${encodeURIComponent(item.id)}`}>
+                            {item.title}
+                          </Link>
+                        </h3>
+                        <div className="home-request-footer">
+                          <p className="resource-meta">
+                            {[
+                              item.colleges.map(({ name }) => name).join("、"),
+                              item.course?.name,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                          <Link
+                            className="text-link"
+                            to={`/upload?${new URLSearchParams({ request_id: item.id })}`}
+                            aria-label={`响应投稿：${item.title}`}
+                          >
+                            响应投稿
+                          </Link>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <Message title="暂无进行中的征集" />

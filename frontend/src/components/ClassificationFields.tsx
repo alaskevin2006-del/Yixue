@@ -60,55 +60,88 @@ export default function ClassificationFields({
     !courseOptions.some((item) => item.id === initial.course?.id)
   )
     courseOptions.unshift(initial.course);
+  const activeCollegeIds = collegeOptions
+    .filter((item) => item.active)
+    .map((item) => item.id);
+  const allActiveSelected =
+    activeCollegeIds.length > 0 &&
+    activeCollegeIds.every((id) => colleges.includes(id));
+
+  function toggleCollege(id: string) {
+    setColleges((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
   return (
-    <div className="form-grid">
+    <div className="form-grid classification-fields">
       <input type="hidden" name="classification_ready" value="true" />
-      <label className="form-field">
-        适用学院
-        <select
-          aria-label="适用学院"
-          name="college_ids"
-          className="field"
-          multiple
-          required={required}
-          value={colleges}
-          onChange={(event) =>
-            setColleges(
-              Array.from(event.target.selectedOptions, (item) => item.value),
-            )
-          }
-        >
+      <div
+        className="check-group full-field college-check-group"
+        role="group"
+        aria-labelledby="classification-colleges-label"
+      >
+        <div className="college-check-header">
+          <span
+            id="classification-colleges-label"
+            className="college-check-title"
+          >
+            适用学院{required ? "（至少选一项，可多选）" : "（可多选）"}
+          </span>
+          {activeCollegeIds.length > 1 && (
+            <button
+              type="button"
+              className="text-link college-select-all"
+              onClick={() =>
+                setColleges(allActiveSelected ? [] : activeCollegeIds)
+              }
+            >
+              {allActiveSelected ? "清空" : "全选"}
+            </button>
+          )}
+        </div>
+        <div className="college-check-options">
           {collegeOptions.map((item) => (
+            <label key={item.id}>
+              <input
+                type="checkbox"
+                name="college_ids"
+                value={item.id}
+                checked={colleges.includes(item.id)}
+                onChange={() => toggleCollege(item.id)}
+              />
+              <span>
+                {item.name}
+                {!item.active && "（已停用）"}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="form-field">
+        <label htmlFor="classification-course">课程</label>
+        <select
+          id="classification-course"
+          aria-label="课程"
+          name="course_id"
+          className="field"
+          required={required}
+          defaultValue={initial?.course?.id ?? ""}
+        >
+          <option value="">{required ? "选择课程" : "不限定"}</option>
+          {courseOptions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
-              {!item.active && "（已停用）"}
             </option>
           ))}
         </select>
-      </label>
-      <div className="form-field">
-        <label>
-          课程
-          <select
-            aria-label="课程"
-            name="course_id"
-            className="field"
-            required={required}
-            defaultValue={initial?.course?.id ?? ""}
-          >
-            <option value="">{required ? "选择课程" : "不限定"}</option>
-            {courseOptions.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <details>
+        <details className="submission-course-search">
           <summary>检索课程</summary>
           <input
             className="field"
+            type="search"
             aria-label="查找课程"
+            placeholder="输入课程关键词"
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
           />

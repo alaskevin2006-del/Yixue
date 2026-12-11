@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListFilter, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { catalogQuery, resourcesQuery } from "../api/queries";
@@ -27,16 +28,21 @@ function FilterGroup({
   options,
   params,
   onToggle,
+  beforeOptions,
+  afterOptions,
 }: {
   group: Filter;
   options: Option[];
   params: URLSearchParams;
   onToggle: (key: Filter, value: string) => void;
+  beforeOptions?: ReactNode;
+  afterOptions?: ReactNode;
 }) {
   const selected = params.getAll(group);
   return (
     <fieldset className={`filter-group filter-${group}`}>
       <legend>{filterNames[group]}</legend>
+      {beforeOptions}
       <div className="filter-options">
         {options.map(({ value, label }) => (
           <label key={value}>
@@ -49,6 +55,7 @@ function FilterGroup({
           </label>
         ))}
       </div>
+      {afterOptions}
     </fieldset>
   );
 }
@@ -121,22 +128,24 @@ function FilterForm({
         params={params}
         onToggle={toggle}
       />
-      <div className="course-filter">
-        <input
-          className="field"
-          type="search"
-          placeholder="检索课程"
-          aria-label="搜索筛选课程"
-          onChange={(event) => onCourseSearch(event.target.value.trim())}
-        />
-        <FilterGroup
-          group="course_ids"
-          options={asOptions(courses)}
-          params={params}
-          onToggle={toggle}
-        />
-        {!courses.length && <p className="muted">没有匹配的课程</p>}
-      </div>
+      <FilterGroup
+        group="course_ids"
+        options={asOptions(courses)}
+        params={params}
+        onToggle={toggle}
+        beforeOptions={
+          <input
+            className="field course-search-input"
+            type="search"
+            placeholder="检索课程"
+            aria-label="搜索筛选课程"
+            onChange={(event) => onCourseSearch(event.target.value.trim())}
+          />
+        }
+        afterOptions={
+          !courses.length ? <p className="muted course-empty">没有匹配的课程</p> : null
+        }
+      />
       <FilterGroup
         group="type_ids"
         options={asOptions(catalog.resource_types)}

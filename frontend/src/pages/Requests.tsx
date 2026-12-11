@@ -38,11 +38,20 @@ function RequestBadge({ status }: { status: RequestStatus }) {
 
 function RequestRow({ item }: { item: RequestItem }) {
   const timestamp = new Date(item.created_at);
+  const code = item.archive_code?.trim() || "";
   return (
-    <li className="resource-row request-row">
-      <span className="archive-code" title={item.archive_code || item.id}>
-        {item.archive_code || item.id}
-      </span>
+    <li
+      className={
+        code
+          ? "resource-row request-row"
+          : "resource-row request-row resource-row-no-code"
+      }
+    >
+      {code && (
+        <span className="archive-code" title={code}>
+          {code}
+        </span>
+      )}
       <div className="resource-text">
         <div className="archive-title-line">
           <h3 className="resource-title">
@@ -244,6 +253,7 @@ export function RequestDetails() {
       />
     );
   const item = result.data;
+  const code = item.archive_code?.trim() || "";
   return (
     <article className="standard-page detail-page flow-page">
       <Link to="/requests" className="text-link">
@@ -252,7 +262,7 @@ export function RequestDetails() {
       <header className="editorial-header detail-heading">
         <h1>{item.title}</h1>
         <div className="archive-title-line">
-          <span className="archive-code">{item.archive_code || item.id}</span>
+          {code && <span className="archive-code">{code}</span>}
           <RequestBadge status={item.status} />
         </div>
       </header>

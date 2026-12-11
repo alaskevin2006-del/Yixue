@@ -111,7 +111,12 @@ function Preview({
         返回资料详情
       </Link>
       <div className="preview-header">
-        <h1>{data?.filename ?? "附件预览"}</h1>
+        <div className="preview-title-group">
+          <span className="reader-emblem" aria-hidden="true">
+            逸
+          </span>
+          <h1>{data?.filename ?? "附件预览"}</h1>
+        </div>
         {data && <DownloadButton resourceId={id} fileId={fileId} />}
       </div>
       {preview}

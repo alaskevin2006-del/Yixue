@@ -8,10 +8,17 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { api } from "../api/client";
 import { authMethodsQuery, sessionQuery } from "../api/queries";
-import { Brand, Message } from "../components/ui";
+import { Brand, HeaderArcs, Message } from "../components/ui";
 import { loginPath } from "./session";
 
 const userNav = [
@@ -59,14 +66,17 @@ export function RequireSession({ admin = false }: { admin?: boolean }) {
 
 export function UserLayout() {
   const session = useQuery(sessionQuery);
+  const location = useLocation();
+  const isPreview = location.pathname.includes("/preview/");
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
         跳到主要内容
       </a>
       <header className="site-header">
+        <HeaderArcs className="site-header-arcs" />
         <div className="site-header-inner">
-          <Brand />
+          <Brand variant={isPreview ? "compact" : "masthead"} />
           <nav className="desktop-nav" aria-label="主导航">
             {userNav.slice(0, 3).map(({ to, label }) => (
               <NavLink key={to} to={to} end={to === "/"}>
@@ -111,11 +121,14 @@ export function UserLayout() {
 
 export function AdminLayout() {
   const methods = useQuery(authMethodsQuery);
+  const location = useLocation();
+  const isPreview = location.pathname.includes("/preview/");
   return (
     <div className="app-shell">
       <header className="site-header">
+        <HeaderArcs className="site-header-arcs" />
         <div className="site-header-inner">
-          <Brand />
+          <Brand variant={isPreview ? "compact" : "masthead"} />
           <span className="admin-label">
             <ShieldCheck size={18} />
             管理端
@@ -148,6 +161,7 @@ export function AdminLayout() {
 }
 
 export function Profile() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const session = useQuery(sessionQuery);
   const methods = useQuery(authMethodsQuery);
@@ -159,6 +173,7 @@ export function Profile() {
       queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== "session",
       });
+      navigate("/login", { replace: true });
     },
   });
   return (

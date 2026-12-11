@@ -1,5 +1,6 @@
 import { refreshManagement, classificationValues } from "../api/management";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
@@ -32,6 +33,7 @@ export default function AdminImport() {
   });
   const [rows, setRows] = useState<Row[]>([]);
   const [running, setRunning] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const active = useRef<AbortController | null>(null);
@@ -196,26 +198,57 @@ export default function AdminImport() {
               <textarea className="field" name="description" />
             </label>
           </div>
-          <label className="form-field">
-            选择录入附件
-            <input
-              type="file"
-              multiple
-              aria-label="选择录入附件"
-              accept={config.data.allowed_extensions
-                .map((item) => "." + item.replace(/^\./, ""))
-                .join(",")}
-              onChange={(event) => {
-                add(Array.from(event.target.files ?? []));
-                event.target.value = "";
+          <div className="import-upload-section">
+            <div className="section-header">
+              <span className="import-upload-label">录入附件</span>
+              <span className="archive-mono muted">{rows.length} / 100</span>
+            </div>
+            <p className="attachment-limits muted">
+              {config.data.allowed_extensions.join("、").toUpperCase()} · 单个文件最大{" "}
+              {formatFileSize(config.data.max_file_size_bytes)}，每份资料一个附件。
+            </p>
+            <label
+              className={dragging ? "drop-area drop-area-active" : "drop-area"}
+              onDragEnter={(event) => {
+                event.preventDefault();
+                if (!running) setDragging(true);
               }}
-            />
-          </label>
-          <p className="muted">
-            单个文件最大 {formatFileSize(config.data.max_file_size_bytes)}
-            ，每份资料一个附件。
-          </p>
-          <ul className="upload-queue">
+              onDragOver={(event) => {
+                event.preventDefault();
+                if (!running && !dragging) setDragging(true);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setDragging(false);
+                }
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                if (!running) add(Array.from(event.dataTransfer.files));
+              }}
+            >
+              <Upload size={22} aria-hidden="true" />
+              <span>
+                {dragging ? "松开鼠标即可添加到录入队列" : "拖放多个文件到这里，或点击选择"}
+              </span>
+              <input
+                type="file"
+                className="sr-only"
+                multiple
+                aria-label="选择录入附件"
+                accept={config.data.allowed_extensions
+                  .map((item) => "." + item.replace(/^\./, ""))
+                  .join(",")}
+                onChange={(event) => {
+                  add(Array.from(event.target.files ?? []));
+                  event.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+          {rows.length > 0 && (
+            <ul className="upload-queue">
             {rows.map((row) => (
               <li key={row.id}>
                 <div className="file-info">
@@ -342,7 +375,8 @@ export default function AdminImport() {
                 </div>
               </li>
             ))}
-          </ul>
+            </ul>
+          )}
           <label className="confirm-sharing">
             <input type="checkbox" name="confirmed" required />
             我确认有权分享这些资料

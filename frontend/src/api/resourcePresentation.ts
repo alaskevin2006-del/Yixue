@@ -1,5 +1,3 @@
-import type { ResourceSummary } from "./types";
-
 const sizeFormatter = new Intl.NumberFormat("zh-CN", {
   maximumFractionDigits: 1,
 });
@@ -33,8 +31,11 @@ export function resourceShareUrl(id: string) {
   ).href;
 }
 
-export function archiveCode(resource: ResourceSummary) {
-  return resource.archive_code || resource.id;
+export function archiveCode(resource: {
+  id: string;
+  archive_code?: string | null;
+}) {
+  return resource.archive_code?.trim() || "";
 }
 
 export const semesterLabels = { first: "上学期", second: "下学期" } as const;

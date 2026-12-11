@@ -24,25 +24,29 @@ export function PageControls({
   pageSize?: number;
   onPage: (value: number) => void;
 }) {
+  const pageCount = Math.ceil(total / pageSize);
+  if (page <= 1 && pageCount <= 1) return null;
   return (
-    <nav className="pagination" aria-label="分页">
+    <nav className="pagination archive-pagination" aria-label="分页">
       <span>
-        共 {total} 条 · 第 {page} 页
+        共 {total} 条 · 第 {page} / {Math.max(1, pageCount)} 页
       </span>
-      <button
-        className="button"
-        disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
-      >
-        上一页
-      </button>
-      <button
-        className="button"
-        disabled={page * pageSize >= total}
-        onClick={() => onPage(page + 1)}
-      >
-        下一页
-      </button>
+      <div>
+        <button
+          className="button"
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+        >
+          上一页
+        </button>
+        <button
+          className="button"
+          disabled={page * pageSize >= total}
+          onClick={() => onPage(page + 1)}
+        >
+          下一页
+        </button>
+      </div>
     </nav>
   );
 }

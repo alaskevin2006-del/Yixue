@@ -1,4 +1,4 @@
-import { Link2, Search } from "lucide-react";
+import { ArrowRight, Download, Link2, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -19,11 +19,59 @@ const archiveDate = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
 });
 
+export function HeaderArcs({ className = "" }: { className?: string }) {
+  return (
+    <div className={`header-arcs-layer ${className}`.trim()} aria-hidden="true">
+      <svg
+        className="header-arcs-svg"
+        viewBox="0 0 360 180"
+        fill="none"
+        focusable="false"
+      >
+        <path
+          d="M 155 -28 C 202 32, 268 74, 378 82"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeOpacity="0.16"
+        />
+        <path
+          d="M 118 -24 C 178 48, 256 98, 382 112"
+          stroke="currentColor"
+          strokeWidth="1.15"
+          strokeOpacity="0.11"
+        />
+        <path
+          d="M 78 -20 C 154 66, 246 124, 384 142"
+          stroke="currentColor"
+          strokeWidth="1.05"
+          strokeOpacity="0.075"
+        />
+        <path
+          d="M 38 -16 C 130 82, 236 148, 386 172"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeOpacity="0.045"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export function Brand({
   variant = "masthead",
 }: {
-  variant?: "masthead" | "login";
+  variant?: "masthead" | "login" | "compact";
 }) {
+  if (variant === "compact") {
+    return (
+      <Link to="/" className="brand compact-brand" aria-label="逸学首页">
+        <span className="yixue-seal" aria-hidden="true">
+          逸
+        </span>
+        <span>逸学</span>
+      </Link>
+    );
+  }
   const isLogin = variant === "login";
   return (
     <Link
@@ -205,21 +253,32 @@ export function ResourceList({
             const date = Number.isNaN(created.getTime())
               ? ""
               : archiveDate.format(created).replace("/", "-");
+            const recentMeta = [
+              formats.join(" / "),
+              totalBytes > 0 && formatFileSize(totalBytes),
+              date,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            const quickTarget =
+              previewFiles.length > 0
+                ? { to: previewPath, label: `在线阅读：${item.title}` }
+                : downloadFiles.length > 0
+                  ? { to: attachmentsPath, label: `查看附件：${item.title}` }
+                  : { to: path, label: `查看资料：${item.title}` };
             return (
               <li className="resource-row recent-resource-row" key={item.id}>
                 <div className="resource-text">
-                  <p className="recent-record-meta archive-mono">
-                    <span className="archive-code" title={code}>
-                      {code}
-                    </span>
-                    {[
-                      formats.join(" / "),
-                      totalBytes > 0 && formatFileSize(totalBytes),
-                      date,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
+                  {(code || recentMeta) && (
+                    <p className="recent-record-meta archive-mono">
+                      {code && (
+                        <span className="archive-code" title={code}>
+                          {code}
+                        </span>
+                      )}
+                      {recentMeta && <span>{recentMeta}</span>}
+                    </p>
+                  )}
                   <h3 className="resource-title">
                     <Link to={path}>{item.title}</Link>
                   </h3>
@@ -229,21 +288,14 @@ export function ResourceList({
                       .join(" · ")}
                   </p>
                 </div>
-                {previewFiles.length > 0 ? (
-                  <Link
-                    className="button recent-resource-action"
-                    to={previewPath}
-                  >
-                    在线阅读
-                  </Link>
-                ) : downloadFiles.length > 0 ? (
-                  <Link
-                    className="button recent-resource-action"
-                    to={attachmentsPath}
-                  >
-                    查看附件
-                  </Link>
-                ) : null}
+                <Link
+                  className="recent-read-btn"
+                  to={quickTarget.to}
+                  aria-label={quickTarget.label}
+                  title={quickTarget.label}
+                >
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </li>
             );
           }
@@ -255,13 +307,19 @@ export function ResourceList({
             item.file_count > 0 && totalBytes
               ? `${fileCount}（${formatFileSize(totalBytes)}）`
               : fileCount,
-            `${item.download_count} 次下载请求`,
           ];
           return (
-            <li className="resource-row" key={item.id}>
-              <span className="archive-code" title={code}>
-                {code}
-              </span>
+            <li
+              className={
+                code ? "resource-row" : "resource-row resource-row-no-code"
+              }
+              key={item.id}
+            >
+              {code && (
+                <span className="archive-code" title={code}>
+                  {code}
+                </span>
+              )}
               <div className="resource-text">
                 <div className="archive-title-line">
                   <h3 className="resource-title">
@@ -284,17 +342,27 @@ export function ResourceList({
                   </span>
                 </p>
               </div>
-              <div className="archive-actions">
-                {fileActions}
-                <button
-                  type="button"
-                  className="button icon-button"
-                  aria-label={`复制「${item.title}」的分享链接`}
-                  title="复制链接"
-                  onClick={() => void copy(item.id)}
+              <div className="archive-row-side">
+                <div className="archive-actions">
+                  {fileActions}
+                  <button
+                    type="button"
+                    className="button icon-button"
+                    aria-label={`复制「${item.title}」的分享链接`}
+                    title="复制链接"
+                    onClick={() => void copy(item.id)}
+                  >
+                    <Link2 size={17} aria-hidden="true" />
+                  </button>
+                </div>
+                <span
+                  className="archive-download-count archive-mono"
+                  title={`${item.download_count} 次下载`}
+                  aria-label={`${item.download_count} 次下载`}
                 >
-                  <Link2 size={17} aria-hidden="true" />
-                </button>
+                  <Download size={12} aria-hidden="true" />
+                  <span>{item.download_count}</span>
+                </span>
               </div>
             </li>
           );

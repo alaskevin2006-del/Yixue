@@ -16,7 +16,7 @@ import { loginPath } from "./session";
 
 const userNav = [
   { to: "/", label: "首页", icon: House },
-  { to: "/resources", label: "资料索引", icon: LibraryBig },
+  { to: "/resources", label: "全部资料", icon: LibraryBig },
   { to: "/requests", label: "征集", icon: ClipboardList },
   { to: "/profile", label: "我的", icon: UserRound },
 ];

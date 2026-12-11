@@ -17,7 +17,7 @@ const filterNames = {
 };
 type Filter = keyof typeof filterNames;
 const filterKeys = Object.keys(filterNames) as Filter[];
-const catalogPageSize = 5;
+const catalogPageSize = 20;
 type Option = { value: string; label: string };
 const asOptions = (items: { id: string; name: string }[]) =>
   items.map(({ id, name }) => ({ value: id, label: name }));
@@ -93,7 +93,7 @@ function FilterForm({
         event.currentTarget.reset();
       }}
     >
-      <label htmlFor="year">{years.length ? "其他归档年份" : "归档年份"}</label>
+      <label htmlFor="year">其他归档年份</label>
       <div>
         <input
           id="year"
@@ -121,6 +121,22 @@ function FilterForm({
         params={params}
         onToggle={toggle}
       />
+      <div className="course-filter">
+        <input
+          className="field"
+          type="search"
+          placeholder="检索课程"
+          aria-label="搜索筛选课程"
+          onChange={(event) => onCourseSearch(event.target.value.trim())}
+        />
+        <FilterGroup
+          group="course_ids"
+          options={asOptions(courses)}
+          params={params}
+          onToggle={toggle}
+        />
+        {!courses.length && <p className="muted">没有匹配的课程</p>}
+      </div>
       <FilterGroup
         group="type_ids"
         options={asOptions(catalog.resource_types)}
@@ -144,40 +160,18 @@ function FilterForm({
           onToggle={toggle}
         />
       )}
-      {years.length === 0 && yearForm}
       <details
         className="filter-more"
-        open={
-          Boolean(
-            params.getAll("course_ids").length ||
-            params.getAll("semesters").length,
-          ) || undefined
-        }
+        open={params.getAll("semesters").length > 0 || undefined}
       >
         <summary>更多筛选</summary>
-        <div className="course-filter">
-          <input
-            className="field"
-            type="search"
-            placeholder="检索课程"
-            aria-label="搜索筛选课程"
-            onChange={(event) => onCourseSearch(event.target.value.trim())}
-          />
-          <FilterGroup
-            group="course_ids"
-            options={asOptions(courses)}
-            params={params}
-            onToggle={toggle}
-          />
-          {!courses.length && <p className="muted">没有匹配的课程</p>}
-        </div>
         <FilterGroup
           group="semesters"
           options={catalog.semesters}
           params={params}
           onToggle={toggle}
         />
-        {years.length > 0 && yearForm}
+        {yearForm}
       </details>
     </>
   );

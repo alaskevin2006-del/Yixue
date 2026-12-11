@@ -505,7 +505,7 @@ svg {
 }
 .college-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
 }
 .college-link {
@@ -1914,7 +1914,7 @@ svg {
   }
 }
 
-@media (max-width: 850px) {
+@media (max-width: 960px) {
   .college-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

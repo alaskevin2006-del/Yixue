@@ -53,7 +53,7 @@ export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
         action={
           missing ? (
             <Link className="button" to="/resources">
-              返回资料索引
+              返回全部资料
             </Link>
           ) : (
             <button className="button" onClick={() => void details.refetch()}>
@@ -108,7 +108,7 @@ export default function ResourceDetail({ mode }: { mode?: "own" | "admin" }) {
           ? "返回我的投稿"
           : mode === "admin"
             ? "返回资料管理"
-            : "返回资料索引"}
+            : "返回全部资料"}
       </Link>
       <header className="editorial-header detail-heading">
         <h1>{item.title}</h1>

@@ -31,7 +31,8 @@ export default function Home() {
       staleTime: 60_000,
     })),
   });
-  const recent = useQuery(resourcesQuery("sort=latest&page_size=4"));
+  const recent = useQuery(resourcesQuery("sort=latest&page_size=8"));
+  const resourceTotal = recent.data?.total;
   const open = useQuery(requestsQuery("status=open&page_size=3"));
 
   return (
@@ -70,7 +71,9 @@ export default function Home() {
         <div className="section-header">
           <h2 id="colleges-heading">学院索引</h2>
           <Link to="/resources" className="text-link">
-            进入全部资料索引
+            {resourceTotal === undefined
+              ? "浏览全部资料"
+              : `浏览全部资料（共 ${resourceTotal} 份）`}
           </Link>
         </div>
         {catalog.isPending && <Message title="正在加载学院…" busy />}
@@ -87,37 +90,50 @@ export default function Home() {
         {catalog.isSuccess && colleges.length === 0 && (
           <Message title="暂无学院" />
         )}
-        {colleges.length > 0 && (
-          <ul className="college-grid">
-            {colleges.map((college, index) => {
-              const code = collegeCodes[college.name];
-              const total = collegeCounts[index]?.data?.total;
-              return (
-                <li key={college.id}>
-                  <Link
-                    to={indexPath({ college_ids: college.id })}
-                    className="college-link"
-                  >
-                    <div className="college-label">
-                      {code && (
-                        <span className="archive-code" aria-hidden="true">
-                          {code}
-                        </span>
-                      )}
-                      <span className="college-title">{college.name}</span>
-                    </div>
-                    <div className="college-meta">
-                      <span>
-                        {total === undefined ? "查看资料" : `${total} 份资料`}
+        <ul className="college-grid">
+          <li>
+            <Link to="/resources" className="college-link">
+              <div className="college-label">
+                <span className="college-title">全部资料</span>
+              </div>
+              <div className="college-meta">
+                <span>
+                  {resourceTotal === undefined
+                    ? "查看资料"
+                    : `共 ${resourceTotal} 份资料`}
+                </span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </div>
+            </Link>
+          </li>
+          {colleges.map((college, index) => {
+            const code = collegeCodes[college.name];
+            const total = collegeCounts[index]?.data?.total;
+            return (
+              <li key={college.id}>
+                <Link
+                  to={indexPath({ college_ids: college.id })}
+                  className="college-link"
+                >
+                  <div className="college-label">
+                    {code && (
+                      <span className="archive-code" aria-hidden="true">
+                        {code}
                       </span>
-                      <ChevronRight size={14} aria-hidden="true" />
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                    )}
+                    <span className="college-title">{college.name}</span>
+                  </div>
+                  <div className="college-meta">
+                    <span>
+                      {total === undefined ? "查看资料" : `${total} 份资料`}
+                    </span>
+                    <ChevronRight size={14} aria-hidden="true" />
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
       <div className="home-feeds">
         <section className="home-section" aria-labelledby="recent-heading">

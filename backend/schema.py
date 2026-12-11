@@ -26,6 +26,48 @@ class User(BaseModel):
     role: Literal["user", "admin"]
 
 
+class AuthMethods(BaseModel):
+    email: bool
+    password: bool
+
+
+class PasswordLogin(Start):
+    password: str = Field(min_length=1, max_length=128)
+
+
+class PasswordChange(Input):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class AccountInput(Input):
+    email: str
+    display_name: Optional[str] = Field(default=None, min_length=1, max_length=30)
+    role: Literal["user", "admin"] = "user"
+
+
+class AccountBatch(Input):
+    accounts: List[AccountInput] = Field(min_length=1, max_length=20)
+
+
+class AccountStatus(Input):
+    active: bool
+
+
+class ManagedAccount(User):
+    active: bool
+    has_password: bool
+
+
+class ProvisionedAccount(BaseModel):
+    account: ManagedAccount
+    password: str
+
+
+class ProvisionedBatch(BaseModel):
+    items: List[ProvisionedAccount]
+
+
 class Authenticated(BaseModel):
     status: Literal["authenticated"]
     user: User
@@ -362,7 +404,13 @@ def install(app):
                 is_page = False
                 op["security"] = (
                     []
-                    if short in ("/auth/start", "/auth/verify")
+                    if short
+                    in (
+                        "/auth/start",
+                        "/auth/verify",
+                        "/auth/methods",
+                        "/auth/password",
+                    )
                     or short.endswith("/content")
                     else [{"Session": []}]
                 )
@@ -389,6 +437,21 @@ def install(app):
                     inp, output = Register, Authenticated
                 elif short == "/auth/me":
                     output = User
+                elif short == "/auth/methods":
+                    output = AuthMethods
+                elif short == "/auth/password":
+                    inp, output = PasswordLogin, Authenticated
+                elif short == "/auth/change-password":
+                    inp = PasswordChange
+                elif short == "/admin/accounts":
+                    if method == "get":
+                        output, is_page = ManagedAccount, True
+                    else:
+                        inp, output = AccountBatch, ProvisionedBatch
+                elif short == "/admin/accounts/{id}":
+                    inp, output = AccountStatus, ManagedAccount
+                elif short == "/admin/accounts/{id}/reset-password":
+                    output = ProvisionedAccount
                 elif short == "/catalog":
                     output = Catalog
                 elif short == "/uploads/config":
@@ -589,6 +652,7 @@ def install(app):
                             "/admin/courses",
                             "/admin/colleges",
                             "/admin/resource-types",
+                            "/admin/accounts",
                         )
                     )
                     else "200"

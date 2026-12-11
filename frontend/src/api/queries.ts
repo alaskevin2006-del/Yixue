@@ -1,6 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
 
+export const authMethodsQuery = queryOptions({
+  queryKey: ["auth-methods"],
+  queryFn: ({ signal }) => api.authMethods(signal),
+  staleTime: 60_000,
+});
+
 export const sessionQuery = queryOptions({
   queryKey: ["session"],
   queryFn: ({ signal }) => api.session(signal),

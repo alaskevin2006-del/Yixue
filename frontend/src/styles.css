@@ -989,6 +989,31 @@ svg {
   gap: 3px;
   min-width: 0;
 }
+.account-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.account-form .button {
+  justify-self: start;
+}
+.account-form textarea {
+  padding-block: 8px;
+}
+.account-search {
+  max-width: 18rem;
+}
+.file-list.account-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.account-list .file-info {
+  overflow-wrap: anywhere;
+}
+.change-password-form {
+  max-width: 30rem;
+}
 .file-actions {
   display: flex;
   flex-wrap: wrap;

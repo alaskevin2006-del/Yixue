@@ -29,7 +29,7 @@ def principal(request, c):
         "SELECT users.* FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.hash=? AND sessions.expires>?",
         (digest(token), time.time()),
     ).fetchone()
-    if not row:
+    if not row or not row["active"]:
         fail(401, "UNAUTHENTICATED", "请先登录")
     try:
         normalize_email(row["email"], DOMAINS)
@@ -47,7 +47,13 @@ def send_code(email, code):
     deliver_code(MAIL_CONFIG, email, code)
 
 
+def require_email_login():
+    if not EMAIL_LOGIN:
+        fail(404, "NOT_FOUND", "当前仅支持管理员分配的密码登录")
+
+
 def start(body, request):
+    require_email_login()
     try:
         email = normalize_email(body.get("email"), DOMAINS)
     except ValueError:
@@ -91,6 +97,7 @@ def start(body, request):
 
 
 def verify(body, request, response):
+    require_email_login()
     error = None
     result = None
     with db() as c:
@@ -136,7 +143,9 @@ def verify(body, request, response):
                 (digest(request.cookies.get("yixue_registration", "")),),
             )
             response.delete_cookie("yixue_registration", path="/api/v1/auth")
-            if existing:
+            if existing and not existing["active"]:
+                error = (403, "FORBIDDEN", "账号暂不可用")
+            elif existing:
                 issue_session(c, existing["id"], request, response)
                 result = {
                     "status": "authenticated",
@@ -155,7 +164,7 @@ def verify(body, request, response):
                     pending,
                     max_age=600,
                     httponly=True,
-                    secure=PRODUCTION,
+                    secure=SECURE_COOKIES,
                     samesite="lax",
                     path="/api/v1/auth",
                 )
@@ -204,7 +213,7 @@ def issue_session(c, user_id, request, response):
         token,
         max_age=86400,
         httponly=True,
-        secure=PRODUCTION,
+        secure=SECURE_COOKIES,
         samesite="lax",
         path="/",
     )
@@ -227,6 +236,7 @@ def pending_registration(c, request):
 
 
 def registration_info(request):
+    require_email_login()
     with db() as c:
         row, email = pending_registration(c, request)
         return {
@@ -238,6 +248,7 @@ def registration_info(request):
 
 
 def register(body, request, response):
+    require_email_login()
     with db() as c:
         row, email = pending_registration(c, request)
         if set(body) != {"display_name"}:
@@ -250,6 +261,8 @@ def register(body, request, response):
         ):
             fail(422, "VALIDATION_ERROR", "昵称应为1至30个字符，不能包含控制字符")
         existing = c.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+        if existing and not existing["active"]:
+            fail(403, "FORBIDDEN", "账号暂不可用")
         if not existing:
             c.execute(
                 "INSERT INTO users(id,email,role,display_name) VALUES(?,?,?,?)",

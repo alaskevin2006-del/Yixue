@@ -6,17 +6,15 @@
  */
 import { apiFetch } from "../transport";
 import { binaryFetch } from "../transport";
-export interface Challenge {
-  mode: "code";
-  challenge_id: string;
-  expires_in: number;
-  resend_after: 30;
+export interface AuthMethods {
+  email: boolean;
+  password: boolean;
 }
 
-export interface ChallengeResponse {
+export interface AuthMethodsResponse {
   code: "OK";
   message: string;
-  data: Challenge;
+  data: AuthMethods;
 }
 
 export interface ErrorResponse {
@@ -24,11 +22,6 @@ export interface ErrorResponse {
   message: string;
   /** @nullable */
   data: null;
-}
-
-export interface Start {
-  email: string;
-  return_to?: string;
 }
 
 export type AuthenticatedStatus =
@@ -56,6 +49,60 @@ export interface Authenticated {
   status: AuthenticatedStatus;
   user: User;
   return_to: string;
+}
+
+export interface AuthenticatedResponse {
+  code: "OK";
+  message: string;
+  data: Authenticated;
+}
+
+export interface PasswordLogin {
+  email: string;
+  return_to?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  password: string;
+}
+
+export interface NullResponse {
+  code: "OK";
+  message: string;
+  /** @nullable */
+  data: null;
+}
+
+export interface PasswordChange {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  current_password: string;
+  /**
+   * @minLength 12
+   * @maxLength 128
+   */
+  new_password: string;
+}
+
+export interface Challenge {
+  mode: "code";
+  challenge_id: string;
+  expires_in: number;
+  resend_after: 30;
+}
+
+export interface ChallengeResponse {
+  code: "OK";
+  message: string;
+  data: Challenge;
+}
+
+export interface Start {
+  email: string;
+  return_to?: string;
 }
 
 export type RegistrationRequiredStatus =
@@ -96,12 +143,6 @@ export interface RegistrationInfoResponse {
   data: RegistrationInfo;
 }
 
-export interface AuthenticatedResponse {
-  code: "OK";
-  message: string;
-  data: Authenticated;
-}
-
 export interface Register {
   /**
    * @minLength 1
@@ -114,13 +155,6 @@ export interface UserResponse {
   code: "OK";
   message: string;
   data: User;
-}
-
-export interface NullResponse {
-  code: "OK";
-  message: string;
-  /** @nullable */
-  data: null;
 }
 
 export interface Category {
@@ -612,6 +646,89 @@ export interface DashboardResponse {
   code: "OK";
   message: string;
   data: Dashboard;
+}
+
+export type ManagedAccountRole =
+  (typeof ManagedAccountRole)[keyof typeof ManagedAccountRole];
+
+export const ManagedAccountRole = {
+  user: "user",
+  admin: "admin",
+} as const;
+
+export interface ManagedAccount {
+  id: string;
+  display_name: string;
+  email: string;
+  role: ManagedAccountRole;
+  active: boolean;
+  has_password: boolean;
+}
+
+export type ManagedAccountPageResponseData = {
+  items: ManagedAccount[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+export interface ManagedAccountPageResponse {
+  code: "OK";
+  message: string;
+  data: ManagedAccountPageResponseData;
+}
+
+export interface ProvisionedAccount {
+  account: ManagedAccount;
+  password: string;
+}
+
+export interface ProvisionedBatch {
+  items: ProvisionedAccount[];
+}
+
+export interface ProvisionedBatchResponse {
+  code: "OK";
+  message: string;
+  data: ProvisionedBatch;
+}
+
+export type AccountInputRole =
+  (typeof AccountInputRole)[keyof typeof AccountInputRole];
+
+export const AccountInputRole = {
+  user: "user",
+  admin: "admin",
+} as const;
+
+export interface AccountInput {
+  email: string;
+  display_name?: string | null;
+  role?: AccountInputRole;
+}
+
+export interface AccountBatch {
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  accounts: AccountInput[];
+}
+
+export interface ManagedAccountResponse {
+  code: "OK";
+  message: string;
+  data: ManagedAccount;
+}
+
+export interface AccountStatus {
+  active: boolean;
+}
+
+export interface ProvisionedAccountResponse {
+  code: "OK";
+  message: string;
+  data: ProvisionedAccount;
 }
 
 export interface Audit {
@@ -1272,6 +1389,92 @@ export type GetFilesByIdPreviewParams = {
   resource_id: string;
 };
 
+export type GetAdminAccountsParams = {
+  keyword?: string;
+  sort?: GetAdminAccountsSort;
+  review_status?: GetAdminAccountsReviewStatus;
+  visibility?: GetAdminAccountsVisibility;
+  safety_status?: GetAdminAccountsSafetyStatus;
+  request_id?: string;
+  status?: GetAdminAccountsStatus;
+  college_ids?: string[];
+  course_ids?: string[];
+  type_ids?: string[];
+  grades?: GetAdminAccountsGradesItem[];
+  semesters?: GetAdminAccountsSemestersItem[];
+  years?: number[];
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+};
+
+export type GetAdminAccountsSort =
+  (typeof GetAdminAccountsSort)[keyof typeof GetAdminAccountsSort];
+
+export const GetAdminAccountsSort = {
+  latest: "latest",
+  year_desc: "year_desc",
+  popular: "popular",
+} as const;
+
+export type GetAdminAccountsReviewStatus =
+  (typeof GetAdminAccountsReviewStatus)[keyof typeof GetAdminAccountsReviewStatus];
+
+export const GetAdminAccountsReviewStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export type GetAdminAccountsVisibility =
+  (typeof GetAdminAccountsVisibility)[keyof typeof GetAdminAccountsVisibility];
+
+export const GetAdminAccountsVisibility = {
+  published: "published",
+  hidden: "hidden",
+  withdrawn: "withdrawn",
+} as const;
+
+export type GetAdminAccountsSafetyStatus =
+  (typeof GetAdminAccountsSafetyStatus)[keyof typeof GetAdminAccountsSafetyStatus];
+
+export const GetAdminAccountsSafetyStatus = {
+  checking: "checking",
+  passed: "passed",
+  failed: "failed",
+} as const;
+
+export type GetAdminAccountsStatus =
+  (typeof GetAdminAccountsStatus)[keyof typeof GetAdminAccountsStatus];
+
+export const GetAdminAccountsStatus = {
+  open: "open",
+  completed: "completed",
+  closed: "closed",
+} as const;
+
+export type GetAdminAccountsGradesItem =
+  (typeof GetAdminAccountsGradesItem)[keyof typeof GetAdminAccountsGradesItem];
+
+export const GetAdminAccountsGradesItem = {
+  NUMBER_1: 1,
+  NUMBER_2: 2,
+  NUMBER_3: 3,
+  NUMBER_4: 4,
+} as const;
+
+export type GetAdminAccountsSemestersItem =
+  (typeof GetAdminAccountsSemestersItem)[keyof typeof GetAdminAccountsSemestersItem];
+
+export const GetAdminAccountsSemestersItem = {
+  first: "first",
+  second: "second",
+} as const;
+
 export type GetAdminAuditParams = {
   keyword?: string;
   sort?: GetAdminAuditSort;
@@ -1824,6 +2027,66 @@ const getHeaders = (
     RequestInit["headers"],
     Record<string, unknown>
   >;
+};
+
+export const getGetAuthMethodsUrl = () => {
+  return `/api/v1/auth/methods`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const getAuthMethods = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AuthMethodsResponse> => {
+  return apiFetch<AuthMethodsResponse>(getGetAuthMethodsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPostAuthPasswordUrl = () => {
+  return `/api/v1/auth/password`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const postAuthPassword = async (
+  passwordLogin: PasswordLogin,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AuthenticatedResponse> => {
+  return apiFetch<AuthenticatedResponse>(getPostAuthPasswordUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders(
+      { "Content-Type": "application/json" },
+      options?.headers,
+    ),
+    body: JSON.stringify(passwordLogin),
+  });
+};
+
+export const getPostAuthChangePasswordUrl = () => {
+  return `/api/v1/auth/change-password`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const postAuthChangePassword = async (
+  passwordChange: PasswordChange,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<NullResponse> => {
+  return apiFetch<NullResponse>(getPostAuthChangePasswordUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders(
+      { "Content-Type": "application/json" },
+      options?.headers,
+    ),
+    body: JSON.stringify(passwordChange),
+  });
 };
 
 export const getPostAuthStartUrl = () => {
@@ -2470,6 +2733,116 @@ export const getAdminDashboard = async (
     ...options,
     method: "GET",
   });
+};
+
+export const getGetAdminAccountsUrl = (params?: GetAdminAccountsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = [
+      "college_ids",
+      "course_ids",
+      "type_ids",
+      "grades",
+      "semesters",
+      "years",
+    ];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? "null" : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/accounts?${stringifiedParams}`
+    : `/api/v1/admin/accounts`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const getAdminAccounts = async (
+  params?: GetAdminAccountsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ManagedAccountPageResponse> => {
+  return apiFetch<ManagedAccountPageResponse>(getGetAdminAccountsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPostAdminAccountsUrl = () => {
+  return `/api/v1/admin/accounts`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const postAdminAccounts = async (
+  accountBatch: AccountBatch,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProvisionedBatchResponse> => {
+  return apiFetch<ProvisionedBatchResponse>(getPostAdminAccountsUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders(
+      { "Content-Type": "application/json" },
+      options?.headers,
+    ),
+    body: JSON.stringify(accountBatch),
+  });
+};
+
+export const getPatchAdminAccountsByIdUrl = (id: string) => {
+  return `/api/v1/admin/accounts/${id}`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const patchAdminAccountsById = async (
+  id: string,
+  accountStatus: AccountStatus,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ManagedAccountResponse> => {
+  return apiFetch<ManagedAccountResponse>(getPatchAdminAccountsByIdUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: getHeaders(
+      { "Content-Type": "application/json" },
+      options?.headers,
+    ),
+    body: JSON.stringify(accountStatus),
+  });
+};
+
+export const getPostAdminAccountsByIdResetPasswordUrl = (id: string) => {
+  return `/api/v1/admin/accounts/${id}/reset-password`;
+};
+
+/**
+ * @summary Endpoint
+ */
+export const postAdminAccountsByIdResetPassword = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProvisionedAccountResponse> => {
+  return apiFetch<ProvisionedAccountResponse>(
+    getPostAdminAccountsByIdResetPasswordUrl(id),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
 };
 
 export const getGetAdminAuditUrl = (params?: GetAdminAuditParams) => {

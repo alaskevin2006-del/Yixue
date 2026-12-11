@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from .core import *
-from . import auth, domain as d, files as f
+from . import accounts, auth, domain as d, files as f
 
 app = FastAPI(title="Yixue V1 isolated backend", version="1.0.0")
 
@@ -128,6 +128,10 @@ def dispatch(request, response, body):
     path = request.url.path.removeprefix("/api/v1/").strip("/").split("/")
     method = request.method
     q = request.query_params
+    if path == ["auth", "methods"] and method == "GET":
+        return ok({"email": EMAIL_LOGIN, "password": PASSWORD_LOGIN})
+    if path == ["auth", "password"] and method == "POST":
+        return ok(accounts.login(body, request, response))
     if path == ["auth", "start"] and method == "POST":
         return ok(auth.start(body, request))
     if path == ["auth", "verify"] and method == "POST":
@@ -136,10 +140,17 @@ def dispatch(request, response, body):
         return ok(auth.registration_info(request))
     if path == ["auth", "register"] and method == "POST":
         return ok(auth.register(body, request, response))
+    if path == ["admin", "accounts"] and method == "POST":
+        result = accounts.create_batch(body, request)
+        response.status_code = 201
+        return ok(result)
     with db() as c:
         user = auth.principal(request, c)
         if path == ["auth", "me"] and method == "GET":
             return ok(user)
+        if path == ["auth", "change-password"] and method == "POST":
+            accounts.change_password(c, user, body, request, response)
+            return ok(None)
         if path == ["auth", "logout"] and method == "POST":
             c.execute(
                 "DELETE FROM sessions WHERE hash=?",
@@ -149,6 +160,13 @@ def dispatch(request, response, body):
             return ok(None)
         if path[0] == "admin":
             auth.admin(user)
+        if path == ["admin", "accounts"] and method == "GET":
+            return ok(accounts.list_accounts(c, q))
+        if path[:2] == ["admin", "accounts"] and len(path) >= 3:
+            if len(path) == 3 and method == "PATCH":
+                return ok(accounts.set_active(c, user, path[2], body))
+            if len(path) == 4 and path[3] == "reset-password" and method == "POST":
+                return ok(accounts.reset_password(c, user, path[2]))
         if path == ["catalog"] and method == "GET":
             return ok(
                 {
@@ -499,6 +517,9 @@ async def endpoint(request: Request, response: Response):
 
 
 ROUTES = {
+    "/auth/methods": ["GET"],
+    "/auth/password": ["POST"],
+    "/auth/change-password": ["POST"],
     "/auth/start": ["POST"],
     "/auth/verify": ["POST"],
     "/auth/registration": ["GET"],
@@ -524,6 +545,9 @@ ROUTES = {
     "/files/{id}/download": ["POST"],
     "/file-content/{token}": ["GET"],
     "/admin/dashboard": ["GET"],
+    "/admin/accounts": ["GET", "POST"],
+    "/admin/accounts/{id}": ["PATCH"],
+    "/admin/accounts/{id}/reset-password": ["POST"],
     "/admin/audit": ["GET"],
     "/admin/resources": ["GET", "POST"],
     "/admin/resources/batch": ["POST"],

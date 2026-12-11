@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { api, mockEnabled } from "../api/client";
-import { sessionQuery } from "../api/queries";
+import { authMethodsQuery, sessionQuery } from "../api/queries";
 import { returnPath } from "../app/session";
 import { Brand, Message } from "../components/ui";
 import postcardPhoto from "../assets/login-postcard.webp";
@@ -10,9 +10,11 @@ import postcardPhoto from "../assets/login-postcard.webp";
 export default function Login() {
   const queryClient = useQueryClient();
   const session = useQuery(sessionQuery);
+  const methods = useQuery(authMethodsQuery);
   const { search } = useLocation();
   const destination = returnPath(search);
   const [email, setEmail] = useState("");
+  const [method, setMethod] = useState<"password" | "email">("password");
   const [code, setCode] = useState("");
   const [challenge, setChallenge] = useState<{
     challenge_id: string;
@@ -60,6 +62,13 @@ export default function Login() {
       queryClient.removeQueries({ queryKey: ["registration"] });
     },
   });
+  const passwordLogin = useMutation({
+    gcTime: 0,
+    mutationFn: (password: string) =>
+      api.passwordLogin(email.trim(), password, destination),
+    onSuccess: ({ user }) =>
+      queryClient.setQueryData(sessionQuery.queryKey, user),
+  });
 
   const counting = expires > 0 || resend > 0;
   useEffect(() => {
@@ -82,6 +91,20 @@ export default function Login() {
         }
       />
     );
+  if (methods.isPending) return <Message title="正在加载登录方式…" busy />;
+  if (!methods.data)
+    return (
+      <Message
+        title="登录方式加载失败"
+        action={
+          <button className="button" onClick={() => void methods.refetch()}>
+            重试
+          </button>
+        }
+      />
+    );
+  const passwordMode =
+    methods.data.password && (!methods.data.email || method === "password");
 
   return (
     <main className="login-page">
@@ -110,12 +133,36 @@ export default function Login() {
           <div className="login-content">
             <h1 id="login-heading">登录逸学</h1>
             <p className="login-description muted">
-              仅支持 @mail2.sysu.edu.cn 学生邮箱；新同学验证后填写昵称
+              {passwordMode
+                ? "使用管理员分配的校内邮箱账号和密码登录"
+                : "仅支持 @mail2.sysu.edu.cn 学生邮箱；新同学验证后填写昵称"}
             </p>
+            {methods.data.password && methods.data.email && (
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => {
+                  setMethod(passwordMode ? "email" : "password");
+                  passwordLogin.reset();
+                }}
+              >
+                {passwordMode ? "使用邮箱验证码" : "使用密码"}
+              </button>
+            )}
             <form
+              key={passwordMode ? "password" : "email"}
               className="login-actions"
               onSubmit={(event) => {
                 event.preventDefault();
+                if (passwordMode) {
+                  if (!passwordLogin.isPending) {
+                    const value = new FormData(event.currentTarget).get(
+                      "password",
+                    );
+                    if (typeof value === "string") passwordLogin.mutate(value);
+                  }
+                  return;
+                }
                 if (send.isPending || verify.isPending) return;
                 if (!challenge) send.mutate(email.trim());
                 else if (code.trim() && expires)
@@ -136,10 +183,27 @@ export default function Login() {
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="netid@mail2.sysu.edu.cn"
                   required
-                  readOnly={Boolean(challenge) || send.isPending}
+                  readOnly={
+                    passwordMode
+                      ? passwordLogin.isPending
+                      : Boolean(challenge) || send.isPending
+                  }
                 />
               </label>
-              {challenge && (
+              {passwordMode && (
+                <label className="form-field">
+                  密码
+                  <input
+                    name="password"
+                    type="password"
+                    className="field"
+                    autoComplete="current-password"
+                    required
+                    maxLength={128}
+                  />
+                </label>
+              )}
+              {!passwordMode && challenge && (
                 <>
                   <label className="form-field" htmlFor="login-code">
                     验证码
@@ -190,31 +254,41 @@ export default function Login() {
                   </p>
                 </>
               )}
-              {(send.isError || verify.isError) && (
+              {(passwordMode
+                ? passwordLogin.isError
+                : send.isError || verify.isError) && (
                 <p role="alert" className="error-text">
-                  {send.error?.message ?? verify.error?.message}
+                  {passwordMode
+                    ? passwordLogin.error?.message
+                    : (send.error?.message ?? verify.error?.message)}
                 </p>
               )}
               <button
                 className="button primary"
                 disabled={
-                  send.isPending ||
-                  verify.isPending ||
-                  (Boolean(challenge) && !expires)
+                  passwordMode
+                    ? passwordLogin.isPending
+                    : send.isPending ||
+                      verify.isPending ||
+                      (Boolean(challenge) && !expires)
                 }
                 type="submit"
               >
-                {send.isPending
-                  ? "正在发送…"
-                  : verify.isPending
-                    ? "正在验证…"
-                    : challenge
-                      ? "验证并登录"
-                      : "发送验证码"}
+                {passwordMode
+                  ? passwordLogin.isPending
+                    ? "正在登录…"
+                    : "登录"
+                  : send.isPending
+                    ? "正在发送…"
+                    : verify.isPending
+                      ? "正在验证…"
+                      : challenge
+                        ? "验证并登录"
+                        : "发送验证码"}
               </button>
             </form>
             <div className="login-footer">
-              {mockEnabled && (
+              {mockEnabled && !passwordMode && (
                 <details className="mock-login-note">
                   <summary>本地演示账号</summary>
                   <div>

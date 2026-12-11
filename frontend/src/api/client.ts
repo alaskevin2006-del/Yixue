@@ -24,6 +24,27 @@ export const api = {
     }
   },
   logout: () => unwrap(contract.postAuthLogout()),
+  authMethods: (signal?: AbortSignal) =>
+    mockEnabled
+      ? Promise.resolve({ email: true, password: false })
+      : unwrap(contract.getAuthMethods({ signal })),
+  passwordLogin: (email: string, password: string, returnTo: string) =>
+    unwrap(contract.postAuthPassword({ email, password, return_to: returnTo })),
+  changePassword: (current: string, next: string) =>
+    unwrap(
+      contract.postAuthChangePassword({
+        current_password: current,
+        new_password: next,
+      }),
+    ),
+  accounts: (page: number, keyword: string, signal?: AbortSignal) =>
+    unwrap(contract.getAdminAccounts({ page, keyword }, { signal })),
+  createAccounts: (body: contract.AccountBatch) =>
+    unwrap(contract.postAdminAccounts(body)),
+  setAccountActive: (id: string, active: boolean) =>
+    unwrap(contract.patchAdminAccountsById(encodeURIComponent(id), { active })),
+  resetAccountPassword: (id: string) =>
+    unwrap(contract.postAdminAccountsByIdResetPassword(encodeURIComponent(id))),
   startEmailLogin: (email: string, returnTo: string) =>
     unwrap(contract.postAuthStart({ email, return_to: returnTo })),
   verifyEmail: (challengeId: string, code: string) =>

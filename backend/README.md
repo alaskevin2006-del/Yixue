@@ -116,6 +116,14 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 
 邮箱域限制在发码、消费验证码和每次读取会话时共同执行。生产固定为 `mail2.sysu.edu.cn`，拒绝其他域与伪后缀；历史校外挑战不能创建账号、历史校外session也不能继续访问。大小写与首尾空白统一规范，隔离测试仍需显式 `example.test` 配置。
 
+## 管理员分配的密码账号
+
+正式环境暂未接入 SMTP 时可设置 `YIXUE_AUTH_MODE=password`。该模式关闭验证码与首次注册接口，继续要求站内会话和精确校内邮箱域。日后可改为 `both` 同时提供密码与邮箱验证码。默认 `email` 保持既有邮箱流程。启用密码登录时会话 Cookie 始终带 `Secure`，正式环境须配置 HTTPS 来源及附件扫描器。
+
+旧测试密码可在切换前用新版本执行 `python -m backend.accounts migrate-test-credentials --revoke-sessions`。仅对此次迁移进程提供旧 `YIXUE_TEST_CREDENTIALS`，保留原用户 ID、角色和已设置的数据库密码。成功迁移过的旧哈希在首次密码验证后提升迭代次数。`--revoke-sessions` 会注销旧会话及临时访问凭据，以便重新签发安全 Cookie。迁移确认后从服务配置移除旧测试凭据。
+
+管理员通过「账号管理」批量创建账号、重置密码、启停账号。生成密码仅在操作结果中显示一次。用户可在个人中心凭当前密码修改密码。重置、改密或停用会撤销目标账号的既有会话。
+
 ## 邮箱验证与首次注册
 
 `POST /auth/verify` 现在返回带 `status` 的分支结构，不再直接返回 User；前后端需同步更新。新增 `GET /auth/registration`、`POST /auth/register`。详见 [注册交接](../docs/v1-registration-handoff.md)。启动时只增补 `users.display_name` 和 `pending_registrations`，不清空旧用户或会话；已有用户不会重新注册。服务端邮箱域校验与真实 OTP 证明邮箱控制权共同执行，不能仅凭后缀登录。

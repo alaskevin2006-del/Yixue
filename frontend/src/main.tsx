@@ -39,6 +39,12 @@ const AdminCategories = lazy(() => import("./pages/AdminCategories"));
 const AdminRequests = lazy(() => import("./pages/AdminRequests"));
 const AdminImport = lazy(() => import("./pages/AdminImport"));
 const Admin = lazy(() => import("./pages/Admin"));
+const AdminAccounts = lazy(() => import("./pages/Accounts"));
+const ChangePassword = lazy(() =>
+  import("./pages/Accounts").then((module) => ({
+    default: module.ChangePassword,
+  })),
+);
 const Requests = lazy(() => import("./pages/Requests"));
 const RequestDetails = lazy(() =>
   import("./pages/Requests").then((module) => ({
@@ -94,6 +100,7 @@ const router = createBrowserRouter([
                 element: <ResourcePreview />,
               },
               { path: "profile", element: <Profile /> },
+              { path: "profile/password", element: <ChangePassword /> },
               { path: "profile/submissions", element: <MySubmissions /> },
               {
                 path: "profile/submissions/:id",
@@ -152,6 +159,7 @@ const router = createBrowserRouter([
               { path: "categories", element: <AdminCategories /> },
               { path: "requests", element: <AdminRequests /> },
               { path: "audit", element: <AdminAudit /> },
+              { path: "accounts", element: <AdminAccounts /> },
             ],
           },
         ],

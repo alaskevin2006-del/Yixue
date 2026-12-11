@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
-import { sessionQuery } from "../api/queries";
+import { authMethodsQuery, sessionQuery } from "../api/queries";
 import { Brand, Message } from "../components/ui";
 import { loginPath } from "./session";
 
@@ -110,6 +110,7 @@ export function UserLayout() {
 }
 
 export function AdminLayout() {
+  const methods = useQuery(authMethodsQuery);
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -132,6 +133,7 @@ export function AdminLayout() {
           ["/admin/categories", "分类与课程"],
           ["/admin/requests", "征集管理"],
           ["/admin/audit", "操作审计"],
+          ...(methods.data?.password ? [["/admin/accounts", "账号管理"]] : []),
         ].map(([to, label]) => (
           <NavLink key={to} to={to} end>
             {label}
@@ -148,6 +150,7 @@ export function AdminLayout() {
 export function Profile() {
   const queryClient = useQueryClient();
   const session = useQuery(sessionQuery);
+  const methods = useQuery(authMethodsQuery);
   const logout = useMutation({
     mutationFn: api.logout,
     async onSuccess() {
@@ -172,6 +175,11 @@ export function Profile() {
         <Link to="/profile/submissions" className="button">
           我的投稿
         </Link>
+        {methods.data?.password && (
+          <Link to="/profile/password" className="button">
+            修改密码
+          </Link>
+        )}
         {session.data?.role === "admin" && (
           <Link to="/admin" className="button">
             进入管理台

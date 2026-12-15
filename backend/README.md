@@ -118,7 +118,7 @@ VITE_ENABLE_MOCKS=false YIXUE_API_PROXY=http://127.0.0.1:8000 \
 
 ## 管理员分配的密码账号
 
-正式环境暂未接入 SMTP 时可设置 `YIXUE_AUTH_MODE=password`。该模式关闭验证码与首次注册接口，继续要求站内会话和精确校内邮箱域。日后可改为 `both` 同时提供密码与邮箱验证码。默认 `email` 保持既有邮箱流程。启用密码登录时会话 Cookie 始终带 `Secure`，正式环境须配置 HTTPS 来源及附件扫描器。
+正式环境暂未接入 SMTP 时可设置 `YIXUE_AUTH_MODE=password`。该模式关闭验证码与首次注册接口，继续要求站内会话和精确校内邮箱域。启用自主注册时，先配置并验证正式 SMTP，再设置 `YIXUE_AUTH_MODE=both`，同时保留原有密码登录及管理员账号。混合模式下，自助注册只创建普通用户，不使用 `YIXUE_ADMIN_EMAILS` 提权；现有角色不变。上线后检查 `GET /api/v1/auth/methods` 是否同时返回 `email: true` 和 `password: true`，再从登录页点「注册新账号」用校邮验收。默认 `email` 保持既有邮箱流程。启用密码登录时会话 Cookie 始终带 `Secure`，正式环境须配置 HTTPS 来源及附件扫描器。
 
 旧测试密码可在切换前用新版本执行 `python -m backend.accounts migrate-test-credentials --revoke-sessions`。仅对此次迁移进程提供旧 `YIXUE_TEST_CREDENTIALS`，保留原用户 ID、角色和已设置的数据库密码。成功迁移过的旧哈希在首次密码验证后提升迭代次数。`--revoke-sessions` 会注销旧会话及临时访问凭据，以便重新签发安全 Cookie。迁移确认后从服务配置移除旧测试凭据。
 

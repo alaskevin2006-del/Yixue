@@ -149,6 +149,8 @@ def test_frontend_real_email_return_request_upload_preview_download(
                     "仅支持 @mail2.sysu.edu.cn 学生邮箱；新同学验证后填写昵称"
                 )
             ).to_be_visible()
+            page.get_by_role("link", name="注册新账号").click(timeout=3000)
+            expect(page.get_by_role("heading", name="注册逸学")).to_be_visible()
             page.get_by_label("校内邮箱", exact=True).fill("outside@external.test")
             page.get_by_role("button", name="发送验证码", exact=True).click()
             expect(page.get_by_role("alert")).to_contain_text("@mail2.sysu.edu.cn")
@@ -473,9 +475,16 @@ def test_generated_admin_dashboard_through_real_registration(server):
             page.get_by_role("button", name="验证并登录").click()
             expect(page.get_by_label("昵称", exact=True)).to_have_value("admin")
             with page.expect_response(
+                lambda r: r.url.endswith("/api/v1/auth/register")
+                and r.request.method == "POST"
+            ) as registered:
+                page.get_by_role("button", name="确认并进入").click()
+            assert registered.value.status == 200
+            expect(page).to_have_url("http://127.0.0.1:5178/")
+            with page.expect_response(
                 lambda r: r.url.endswith("/api/v1/admin/dashboard")
             ) as dashboard:
-                page.get_by_role("button", name="确认并进入").click()
+                page.goto("http://127.0.0.1:5178/admin")
             assert dashboard.value.status == 200
             assert dashboard.value.json()["data"] == {
                 "resource_count": 0,

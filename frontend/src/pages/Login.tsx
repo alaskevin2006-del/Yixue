@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { api, mockEnabled } from "../api/client";
 import { authMethodsQuery, sessionQuery } from "../api/queries";
 import { returnPath } from "../app/session";
@@ -13,6 +13,12 @@ export default function Login() {
   const methods = useQuery(authMethodsQuery);
   const { search } = useLocation();
   const destination = returnPath(search);
+  const modeParams = new URLSearchParams(search);
+  const wantsRegistration = modeParams.get("flow") === "register";
+  modeParams.delete("flow");
+  const loginSearch = modeParams.toString();
+  modeParams.set("flow", "register");
+  const registrationSearch = modeParams.toString();
   const [email, setEmail] = useState("");
   const [method, setMethod] = useState<"password" | "email">("password");
   const [code, setCode] = useState("");
@@ -103,8 +109,10 @@ export default function Login() {
         }
       />
     );
+  const registering = methods.data.email && wantsRegistration;
   const passwordMode =
-    methods.data.password && (!methods.data.email || method === "password");
+    methods.data.password &&
+    (!methods.data.email || (!registering && method === "password"));
 
   return (
     <main className="login-page">
@@ -131,13 +139,13 @@ export default function Login() {
         </div>
         <section className="login-panel" aria-labelledby="login-heading">
           <div className="login-content">
-            <h1 id="login-heading">登录逸学</h1>
+            <h1 id="login-heading">{registering ? "注册逸学" : "登录逸学"}</h1>
             <p className="login-description muted">
               {passwordMode
                 ? "使用管理员分配的校内邮箱账号和密码登录"
                 : "仅支持 @mail2.sysu.edu.cn 学生邮箱；新同学验证后填写昵称"}
             </p>
-            {methods.data.password && methods.data.email && (
+            {!registering && methods.data.password && methods.data.email && (
               <button
                 type="button"
                 className="text-link"
@@ -288,6 +296,22 @@ export default function Login() {
               </button>
             </form>
             <div className="login-footer">
+              {methods.data.email &&
+                (registering ? (
+                  <Link
+                    className="text-link"
+                    to={{ pathname: "/login", search: loginSearch }}
+                  >
+                    返回登录
+                  </Link>
+                ) : (
+                  <Link
+                    className="text-link"
+                    to={{ pathname: "/login", search: registrationSearch }}
+                  >
+                    注册新账号
+                  </Link>
+                ))}
               {mockEnabled && !passwordMode && (
                 <details className="mock-login-note">
                   <summary>本地演示账号</summary>

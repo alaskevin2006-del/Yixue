@@ -297,7 +297,7 @@ request = Request({"type":"http", "headers":[]})
 response = Response()
 with db() as c:
     c.execute("INSERT INTO users(id,email,role) VALUES(?,?,?)", ("cookie-user","test@example.test","user"))
-    with patch.object(auth,"PRODUCTION",True):
+    with patch.object(auth,"SECURE_COOKIES",True):
         auth.issue_session(c,"cookie-user",request,response)
 header=response.headers["set-cookie"]
 assert "Secure" in header and "HttpOnly" in header and "SameSite=lax" in header
@@ -306,7 +306,7 @@ from backend.core import digest
 with db() as c:
     c.execute("INSERT INTO challenges(id,email,hash,created,expires,delivered,return_to) VALUES(?,?,?,?,?,?,?)", ("pending-cookie", "new@mail2.sysu.edu.cn", digest("pending-cookie"+"generated-only-here"),time.time(),time.time()+300,1,"/requests"))
 response=Response()
-with patch.object(auth,"PRODUCTION",True):
+with patch.object(auth,"SECURE_COOKIES",True):
     result=auth.verify({"challenge_id":"pending-cookie","code":"generated-only-here"},request,response)
 assert result["status"]=="registration_required"
 header=next(h for h in response.headers.getlist("set-cookie") if h.startswith("yixue_registration=") and "HttpOnly" in h)
@@ -324,3 +324,104 @@ assert "Secure" in header and "SameSite=lax" in header and "Path=/api/v1/auth" i
         capture_output=True,
     )
     assert result.returncode == 0
+
+
+def test_hybrid_self_registration_is_regular_and_preserves_password_admin(server):
+    import hashlib
+    import secrets
+
+    school = "mail2.sysu.edu.cn"
+    new_email = f"new@{school}"
+    admin_email = f"existing@{school}"
+    password = secrets.token_urlsafe(18)
+    salt = secrets.token_bytes(16)
+    password_hash = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
+    with sqlite3.connect(server.folder / "data/v1.sqlite3") as db:
+        db.execute(
+            "INSERT INTO users(id,email,role,display_name,password_hash) VALUES(?,?,?,?,?)",
+            (
+                "existing-admin",
+                admin_email,
+                "admin",
+                "原管理员",
+                f"pbkdf2_sha256$600000${salt.hex()}${password_hash.hex()}",
+            ),
+        )
+    server.env.update(
+        YIXUE_AUTH_MODE="both",
+        YIXUE_EMAIL_DOMAINS=school,
+        YIXUE_ADMIN_EMAILS=new_email,
+    )
+    server.restart()
+
+    with server.client() as client:
+        assert data(client.get("/auth/methods")) == {"email": True, "password": True}
+        assert (
+            client.post(
+                "/auth/start", json={"email": f"new@{school}.invalid"}
+            ).status_code
+            == 422
+        )
+        assert (
+            client.post("/auth/register", json={"display_name": "未验证"}).status_code
+            == 401
+        )
+        challenge = data(client.post("/auth/start", json={"email": new_email}))
+        assert challenge["expires_in"] == 300 and challenge["resend_after"] == 30
+        assert (
+            client.post("/auth/start", json={"email": new_email.upper()}).status_code
+            == 429
+        )
+        verified = client.post(
+            "/auth/verify",
+            json={
+                "challenge_id": challenge["challenge_id"],
+                "code": server.code(new_email),
+            },
+        )
+        assert data(verified)["status"] == "registration_required"
+        grant = client.cookies.get("yixue_registration")
+        cookie = {"Cookie": f"yixue_registration={grant}"}
+        assert (
+            client.post(
+                "/auth/register",
+                json={"display_name": "新用户", "role": "admin"},
+                headers=cookie,
+            ).status_code
+            == 422
+        )
+        registered = data(
+            client.post(
+                "/auth/register", json={"display_name": "新用户"}, headers=cookie
+            )
+        )
+        assert registered["user"]["role"] == "user"
+        user_session = {
+            "Cookie": f"yixue_session={client.cookies.get('yixue_session')}"
+        }
+        assert (
+            data(client.get("/auth/me", headers=user_session))["id"]
+            == registered["user"]["id"]
+        )
+        assert client.get("/admin/dashboard", headers=user_session).status_code == 403
+        assert (
+            client.post(
+                "/auth/register", json={"display_name": "重复注册"}, headers=cookie
+            ).status_code
+            == 409
+        )
+
+    with server.client() as client:
+        existing = data(
+            client.post(
+                "/auth/password", json={"email": admin_email, "password": password}
+            )
+        )
+        assert (existing["user"]["id"], existing["user"]["role"]) == (
+            "existing-admin",
+            "admin",
+        )
+        admin_session = {
+            "Cookie": f"yixue_session={client.cookies.get('yixue_session')}"
+        }
+        assert client.get("/admin/dashboard", headers=admin_session).status_code == 200

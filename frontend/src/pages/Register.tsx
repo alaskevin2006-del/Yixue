@@ -37,7 +37,7 @@ export default function Register() {
       <Message
         title={pending.error.message}
         action={
-          <Link className="button" to="/login">
+          <Link className="button" to="/login?flow=register">
             重新验证邮箱
           </Link>
         }

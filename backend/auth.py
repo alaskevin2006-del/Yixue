@@ -269,7 +269,7 @@ def register(body, request, response):
                 (
                     uid("u"),
                     email,
-                    "admin" if email in ADMIN_EMAILS else "user",
+                    "admin" if AUTH_MODE == "email" and email in ADMIN_EMAILS else "user",
                     name.strip(),
                 ),
             )
